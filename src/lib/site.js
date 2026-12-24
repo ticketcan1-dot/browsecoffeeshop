@@ -1,6 +1,17 @@
 /** The café shown by this site: its slug in the shared database. */
 export const SITE_SLUG = (process.env.RESTAURANT_SLUG || 'browse').trim().toLowerCase();
 
+/** Public address of the site (APP_URL), typed with or without "https://". Null when it is not set. */
+export const SITE_ORIGIN = (() => {
+    const typed = (process.env.APP_URL || '').trim();
+    if (!typed) return null;
+    try {
+        return new URL(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`).origin;
+    } catch {
+        return null;
+    }
+})();
+
 export const TAGLINE = 'Coffee, Brunch All-Day & Sweets';
 
 /** Order statuses are the ones of the "restaurant" project; only the café wording changes. */

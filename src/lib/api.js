@@ -6,7 +6,7 @@ import Restaurant from '@/models/Restaurant';
 import StaffMember from '@/models/StaffMember';
 import mongoose from 'mongoose';
 import { getSettings, accessFor } from '@/lib/subscription';
-import { SITE_SLUG } from '@/lib/site';
+import { SITE_ORIGIN, SITE_SLUG } from '@/lib/site';
 
 export class HttpError extends Error {
     constructor(status, message, code) {
@@ -104,7 +104,7 @@ export function assertId(id) {
 
 /** Public address of the site, used inside the QR codes. */
 export function siteOrigin(headers) {
-    if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+    if (SITE_ORIGIN) return SITE_ORIGIN;
     const host = headers.get('x-forwarded-host') || headers.get('host');
     const proto = headers.get('x-forwarded-proto') || (/^(localhost|127\.)/.test(host || '') ? 'http' : 'https');
     return `${proto}://${host}`;
