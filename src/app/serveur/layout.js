@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { connected } from '@/lib/db';
+import { canSignIn } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +12,6 @@ export const metadata = {
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#3a010d' };
 
 export default function StaffLayout({ children }) {
-    if (!connected()) redirect('/admin/login'); // explains what is missing
+    if (!canSignIn()) redirect('/admin/login'); // explains what is missing
     return children;
 }
