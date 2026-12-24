@@ -33,7 +33,7 @@
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
 
-.photo { position: relative; width: 100%; aspect-ratio: 1 / 1.02; max-height: 55svh; overflow: hidden; touch-action: none; background: var(--papier-ombre); }
+.photo { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 64svh; overflow: hidden; touch-action: none; background: var(--papier-ombre); }
 .fill { position: absolute; inset: 0; }
 .grip { position: absolute; top: 10px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgb(255 255 255 / 0.75); }
 .views { position: absolute; bottom: 58px; left: 0; right: 0; display: flex; justify-content: center; }
@@ -76,14 +76,15 @@
 .close { position: absolute; top: 14px; left: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--leaf-xs); background: rgb(58 1 13 / 0.72); color: var(--creme); }
 
 @media (min-width: 900px) {
-    .sheet { inset: 50% auto auto 50%; width: min(960px, 92vw); height: min(640px, 90vh); translate: -50% -50%; border-radius: var(--leaf-l); }
+    /* --photo: the width that shows the whole photo (4:5), at most half of the sheet */
+    .sheet { --tall: min(640px, 90vh, 57vw); --photo: calc(var(--tall) * 0.8); inset: 50% auto auto 50%; width: min(1024px, 92vw); height: var(--tall); translate: -50% -50%; border-radius: var(--leaf-l); }
     .sheet::after, .grip { display: none; }
-    .scroll { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+    .scroll { display: grid; grid-template-columns: var(--photo) 1fr; overflow: hidden; }
     .photo { aspect-ratio: auto; height: 100%; max-height: none; }
     .views { bottom: 18px; }
     .body { margin: 0; padding: 48px 44px 30px; border-radius: 0; overflow-y: auto; }
     .title { font-size: 3rem; }
-    .foot { position: absolute; right: 0; bottom: 0; width: 50%; padding: 14px 44px 20px; border-radius: 0; }
+    .foot { position: absolute; right: 0; bottom: 0; left: var(--photo); padding: 14px 44px 20px; border-radius: 0; }
     .body { padding-bottom: 120px; }
     .scroll { height: 100%; }
 }

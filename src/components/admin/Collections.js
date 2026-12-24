@@ -40,7 +40,7 @@ function Editor({ item, position, onClose, onSaved, onDeleted }) {
             <div className={form.fields}>
                 <Field label="Nom" wide hint="Le premier mot s’affiche en grandes lettres pleines, la suite en fines : « Brunch all-day »."><input value={data.name} onChange={(e) => set('name', e.target.value)} required maxLength={60} autoComplete="off" /></Field>
                 <Field label="Phrase d’accroche" wide><textarea value={data.description} onChange={(e) => set('description', e.target.value)} rows={2} maxLength={200} /></Field>
-                <Field label="Photo" wide as="div" hint="Sans photo, celle du premier produit est utilisée."><Photos max={1} value={data.photos} onChange={(v) => set('photos', v)} onBusy={setUploading} /></Field>
+                <Field label="Photo" wide as="div" hint="Format vertical 4:5, comme les produits. Sans photo, celle du premier produit est utilisée."><Photos max={1} value={data.photos} onChange={(v) => set('photos', v)} onBusy={setUploading} /></Field>
                 <div className={form.visible}><span>Visible sur la carte</span><Toggle checked={data.isActive} onChange={(v) => set('isActive', v)} label="Visible sur la carte" /></div>
             </div>
         </Panel>

@@ -10,7 +10,7 @@ import styles from './Menu.module.css';
 
 const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-/** No hole at the end of a collection: which cards are larger so that every row of 4 is full. */
+/** No hole at the end of a collection: which cards take two columns so that every row of 4 is full. */
 function isBroad(k, count) {
     const missing = (4 - (count % 4)) % 4;
     if (missing === 3) return k === 0 || (count > 1 && k >= count - 2);

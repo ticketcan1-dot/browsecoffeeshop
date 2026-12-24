@@ -31,7 +31,7 @@ Sans base de données, le site s'ouvre quand même avec la carte d'exemple. C'es
 
 1. Aller sur `/admin` et se connecter avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
 2. Créer le café et le compte de son gérant.
-3. Dans **Produits**, ajouter un produit ou choisir « Utiliser la carte d'exemple ». Les noms, descriptions et prix de cet exemple sont inventés : tout se modifie.
+3. Dans **Produits**, ajouter un produit ou choisir « Utiliser la carte d'exemple ». Les noms, descriptions et prix de cet exemple sont inventés : tout se modifie. Les photos sont en format vertical 4:5, par exemple 1200 × 1500 pixels : la carte les affiche en entier.
 4. Dans **Salle**, ajouter les tables, imprimer leurs QR codes, puis créer un accès pour chaque serveur (un code à scanner une seule fois avec son téléphone).
 
 Si le café existe déjà dans `restaurant`, il suffit de mettre son nom court dans `RESTAURANT_SLUG` : sa carte apparaît tout de suite.
