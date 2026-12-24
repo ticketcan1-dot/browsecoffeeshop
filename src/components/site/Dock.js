@@ -16,17 +16,8 @@ export default function Dock() {
     const { lines, orders } = useCart();
     const count = cartCount(lines);
     const following = !count && orders.some((o) => !o.done);
-    const [started, setStarted] = useState(false);
     const bag = useRef(null);
     const [flying, setFlying] = useState([]);
-
-    // The opening screen stays clean: the dock arrives with the first scroll
-    useEffect(() => {
-        const check = () => setStarted(window.scrollY > window.innerHeight * 0.35);
-        check();
-        window.addEventListener('scroll', check, { passive: true });
-        return () => window.removeEventListener('scroll', check);
-    }, [pathname]);
 
     useEffect(() => {
         const added = (event) => {
@@ -43,11 +34,9 @@ export default function Dock() {
         return () => window.removeEventListener('browse:added', added);
     }, []);
 
-    const hidden = pathname === '/' && !started && !count && !following;
-
     return (
         <>
-            <nav className={styles.dock} data-hidden={hidden || undefined} aria-label="Navigation principale">
+            <nav className={styles.dock} aria-label="Navigation principale">
                 <NavLink href="/" className={styles.home} aria-label="Accueil" aria-current={pathname === '/' ? 'page' : undefined}><LetterO /></NavLink>
                 <NavLink href="/carte" className={styles.item} aria-current={pathname === '/carte' ? 'page' : undefined}>La carte</NavLink>
                 {pathname !== '/panier' && (

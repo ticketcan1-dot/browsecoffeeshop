@@ -20,8 +20,7 @@
     "qrcode-generator": "^2.0.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sharp": "^0.34.5",
-    "three": "^0.183.1"
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "eslint": "^9",

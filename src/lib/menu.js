@@ -37,7 +37,7 @@ async function readMenu() {
             name: r.name, description: r.description || '', address: r.address || '', city: r.city || '', phone: r.phone || '',
             currency: r.currency || 'DH', openingHours: r.openingHours || '', instagram: r.instagram || '',
             coverImage: r.coverImage || '', acceptsOrders: access.canOrder,
-            filmDishes: Object.fromEntries(Object.entries(r.filmDishes || {}).map(([k, v]) => [k, id(v)])),
+            filmDishes: Object.fromEntries([...(r.filmDishes || [])].map(([scene, dish]) => [scene, id(dish)])),
         },
         collections: collections.filter((c) => c.isActive !== false).map((c) => ({ _id: id(c._id), name: c.name, description: c.description || '', image: c.image || '' })),
         dishes: dishes

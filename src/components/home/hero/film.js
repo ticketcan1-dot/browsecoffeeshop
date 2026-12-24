@@ -1,19 +1,15 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from 'three';
-import { FRAMES, IDLE, filmImage } from '@/content/film';
+import { FRAMES, filmImage } from '@/content/film';
 
 const COUNT = FRAMES.length;
 
 /**
- * Loading order: the idle loop first, then one image out of 8, 4, 2, 1: the film is usable very early.
+ * Loading order: the first images, then one image out of 8, 4, 2, 1: the film is usable very early.
  * As soon as the whole film exists roughly (one out of 8), the scene being watched goes first: see `hurry`.
  */
 function loadingOrder(coarse) {
-    const order = [];
-    const add = (i) => { if (!order.includes(i)) order.push(i); };
-    FRAMES.forEach((frame, i) => { if (frame >= IDLE[0] && frame <= IDLE[1]) add(i); });
-    for (const step of coarse ? [8, 4] : [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += step) add(i);
-    add(COUNT - 1);
-    return order;
+    const order = new Set([0, 1, 2, 3, 4, 5]);
+    for (const step of coarse ? [8, 4] : [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += step) order.add(i);
+    return [...order.add(COUNT - 1)];
 }
 
 /**
@@ -21,25 +17,12 @@ function loadingOrder(coarse) {
  * current position are decoded, so phones are never short of memory.
  */
 export default class Film {
-    constructor({ coarse = false, mipmaps = false, onFirst } = {}) {
+    constructor({ coarse = false } = {}) {
         this.blobs = new Array(COUNT);
         this.bitmaps = new Map();
         this.decoding = new Set();
         this.abort = new AbortController();
-        this.onFirst = onFirst;
         this.last = 0;
-        const grey = new DataTexture(new Uint8Array([92, 3, 21, 255]), 1, 1);
-        grey.needsUpdate = true;
-        this.empty = grey;
-        this.slots = Array.from({ length: 6 }, () => {
-            const texture = new Texture();
-            texture.colorSpace = SRGBColorSpace;
-            texture.minFilter = mipmaps ? LinearMipmapLinearFilter : LinearFilter;
-            texture.magFilter = LinearFilter;
-            texture.generateMipmaps = mipmaps;
-            return { texture, index: -1, used: 0 };
-        });
-        this.clock = 0;
         this.load(loadingOrder(coarse));
     }
 
@@ -69,8 +52,6 @@ export default class Film {
             const bitmap = await createImageBitmap(this.blobs[i]);
             if (this.abort.signal.aborted) return bitmap.close();
             this.bitmaps.set(i, bitmap);
-            this.onFirst?.();
-            this.onFirst = null;
         } catch {
             this.blobs[i] = undefined;
         } finally {
@@ -111,46 +92,19 @@ export default class Film {
         return -1;
     }
 
-    nearestBitmap(x) {
-        let best = -1, distance = Infinity;
-        for (const i of this.bitmaps.keys()) {
-            const d = Math.abs(i - x);
-            if (d < distance) { best = i; distance = d; }
-        }
-        return best;
-    }
-
-    texture(i) {
-        let slot = this.slots.find((s) => s.index === i);
-        if (!slot) {
-            const bitmap = this.bitmaps.get(i);
-            if (!bitmap) return null;
-            slot = this.slots.reduce((a, b) => (b.used < a.used ? b : a));
-            slot.index = i;
-            slot.texture.image = bitmap;
-            slot.texture.needsUpdate = true;
-        }
-        slot.used = ++this.clock;
-        return slot.texture;
-    }
-
-    /** The two images around `x` and how much of the second one to show. */
+    /** The two images around `x` and how much of the second one to show; the nearest one alone (or -1) while they are loading. */
     at(x) {
-        const clamped = Math.max(0, Math.min(COUNT - 1, x));
-        this.prepare(clamped);
-        const i = Math.min(COUNT - 2, Math.floor(clamped));
-        const a = this.texture(i), b = this.texture(i + 1);
-        if (a && b) return [a, b, clamped - i];
-        const near = this.nearestBitmap(clamped);
-        const one = a || b || (near >= 0 && this.texture(near)) || this.slots.find((s) => s.index >= 0)?.texture || this.empty;
-        return [one, one, 0];
+        const place = Math.max(0, Math.min(COUNT - 1, x)), i = Math.min(COUNT - 2, Math.floor(place));
+        this.prepare(place);
+        if (this.bitmaps.has(i) && this.bitmaps.has(i + 1)) return [i, i + 1, place - i];
+        let best = -1;
+        for (const k of this.bitmaps.keys()) if (best < 0 || Math.abs(k - place) < Math.abs(best - place)) best = k;
+        return [best, best, 0];
     }
 
     dispose() {
         this.abort.abort();
         for (const bitmap of this.bitmaps.values()) bitmap.close();
         this.bitmaps.clear();
-        this.slots.forEach((s) => s.texture.dispose());
-        this.empty.dispose();
     }
 }

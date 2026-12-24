@@ -4,33 +4,32 @@
     background: linear-gradient(var(--bordeaux) 0 60%, var(--cacao) 90%);
     color: var(--creme);
 }
-/* The film sinks into the next section */
-.hero::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 32svh;
-    background: linear-gradient(transparent, rgb(from var(--cacao) r g b / 0.62) 58%, var(--cacao));
-    pointer-events: none;
-}
 .stage {
-    --away: 0;
+    --away: 0; /* 0 to 1 with the first scroll */
+    --open: 0; /* 1 when the film fills the screen, between two scenes */
+    --end: 0; /* 1 at the end of the film */
     /* Phones hide their address bar while scrolling: texts keep clear of it */
     --bar: calc(100lvh - 100svh);
+    --logo: min(63vw, 340px);
     position: sticky;
     top: 0;
+    /* From top to bottom: the brand, the glass (as large as the free space allows), the captions */
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     height: 100lvh;
+    padding: calc(24px + env(safe-area-inset-top)) var(--gutter) calc(var(--bar) + var(--dock) + 18px);
     overflow: hidden;
+    background: radial-gradient(120lvh 100lvh at 50% 42%, #5f0416, #26010a);
 }
 
-.drawn {
-    position: absolute;
-    left: 50%;
-    top: 44%;
-    width: 70%;
-    translate: -50% -50%;
-    color: #ecdfca;
-    transition: opacity 0.35s 0.3s;
+.table { grid-area: 2 / 1; display: grid; place-items: center; container-type: size; margin: 12px 0 16px; }
+.glass {
+    width: min(86vw, 100cqh);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1;
+    filter: drop-shadow(26px 36px 34px rgb(20 0 5 / 0.75));
+    transition: opacity 0.1s 0.5s;
 }
 .canvas {
     position: absolute;
@@ -38,114 +37,126 @@
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity 0.45s;
+    transition: opacity 0.5s;
 }
 .stage[data-ready] .canvas { opacity: 1; }
-.stage[data-ready] .drawn { opacity: 0; }
+.stage[data-ready] .glass { opacity: 0; }
 
 .shade {
     position: absolute;
     inset: auto 0 0;
-    height: 58%;
-    background: linear-gradient(to top, rgb(30 0 6 / 0.92), rgb(30 0 6 / 0.72) 34%, rgb(30 0 6 / 0.28) 72%, transparent);
+    height: calc(var(--bar) + 62svh);
+    background: linear-gradient(to top, rgb(30 0 6 / 0.94), rgb(30 0 6 / 0.74) 34%, rgb(30 0 6 / 0.26) 72%, transparent);
     pointer-events: none;
 }
 
-.sky {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 24%;
-    background: linear-gradient(rgb(30 0 6 / 0.5), transparent);
-    opacity: var(--away);
-    pointer-events: none;
+/* Behind the brand while the film fills the screen; then the film sinks into the next section */
+.veil { position: absolute; inset: 0; pointer-events: none; }
+.veil::before, .veil::after { content: ''; position: absolute; inset: 0; }
+.veil::before { bottom: auto; height: 22%; background: linear-gradient(rgb(30 0 6 / 0.66), transparent); opacity: var(--open); }
+.veil::after { top: auto; height: calc(var(--bar) + 12svh); background: linear-gradient(transparent, var(--cacao)); opacity: var(--end); }
+
+/* The brand, large at first, then small at the top */
+.brand { grid-area: 1 / 1; position: relative; justify-self: center; width: var(--logo); font-weight: 400; }
+.logo { width: 100%; height: auto; transform-origin: 50% 0; transform: scale(calc(1 - 0.52 * var(--away))); }
+.motto {
+    display: block;
+    margin-top: 10px;
+    text-align: center;
+    white-space: nowrap;
+    font-family: var(--voice);
+    font-size: 1.125rem;
+    line-height: 1.2;
+    opacity: calc(1 - var(--away) * 2.4);
 }
 
-.mark {
-    position: absolute;
-    top: calc(22px + env(safe-area-inset-top));
-    left: var(--gutter);
-    width: 128px;
-    opacity: clamp(0, var(--away) * 3, 1);
-}
-
-.welcome {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: calc(var(--bar) + 34px + env(safe-area-inset-bottom));
-    display: grid;
-    gap: 26px;
-    opacity: calc(1 - var(--away) * 1.4);
-    transform: translateY(calc(var(--away) * -60px));
-    visibility: visible;
-}
-.actions { display: flex; align-items: center; gap: 12px; }
-.enter { gap: 12px; }
-.cue { width: 15px; height: 21px; animation: cue 2.2s var(--ease) infinite; }
-@keyframes cue { 0%, 100% { transform: none; } 45% { transform: translateY(7px) scale(1.12); } }
-
-.scenes { position: absolute; inset: 0; pointer-events: none; }
-.scene {
-    position: absolute;
-    left: var(--gutter);
-    right: calc(var(--gutter) + 34px);
-    bottom: calc(var(--dock) + 26px);
-    display: grid;
-    gap: 20px;
-    visibility: hidden;
-    transition: visibility 0.4s;
-}
-.scene h2 > span, .buy {
+.scenes { grid-area: 3 / 1; display: grid; position: relative; margin-right: 34px; pointer-events: none; }
+.scene { grid-area: 1 / 1; align-self: end; visibility: hidden; transition: visibility 0.4s; }
+.scene h2 { font-size: min(11.5vw, 7.6svh, 5rem); }
+.scene > *, .scene h2 > span {
     opacity: 0;
     transform: translateY(26px);
     transition: opacity 0.3s, transform 0.45s ease-in;
 }
+.scene > h2 { opacity: 1; transform: none; }
 .scene[data-on] { visibility: visible; pointer-events: auto; transition-delay: 0s; }
-.scene[data-on] h2 > span, .scene[data-on] .buy {
+.scene[data-on] > *, .scene[data-on] h2 > span {
     opacity: 1;
     transform: none;
     transition: opacity 0.5s, transform 0.8s var(--ease);
 }
 .scene[data-on] h2 > span:nth-child(2) { transition-delay: 0.07s; }
-.scene[data-on] .buy { transition-delay: 0.15s; }
-.buy { display: flex; align-items: center; gap: 8px; }
+.scene[data-on] .dish { transition-delay: 0.12s; }
+.scene[data-on] .buy { transition-delay: 0.17s; }
+.dish {
+    display: block;
+    min-height: 44px;
+    margin: 6px 0 8px;
+    text-align: left;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    text-wrap: balance;
+    -webkit-tap-highlight-color: transparent;
+}
+.dish strong { font-weight: 700; white-space: nowrap; }
+.buy { display: flex; align-items: center; gap: 10px; }
+.buy :global(.btn) { padding: 0 clamp(14px, 5vw, 20px); white-space: nowrap; }
+.buy svg { flex: none; }
 
 .steps {
     position: absolute;
     right: calc(var(--gutter) - 14px);
-    bottom: calc(var(--dock) + 26px);
+    bottom: calc(var(--bar) + var(--dock) + 18px);
     display: grid;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.4s, visibility 0.4s;
 }
-.stage[data-scene] .steps { opacity: 1; visibility: visible; }
 .steps button { display: grid; place-items: center; width: 44px; height: 34px; -webkit-tap-highlight-color: transparent; }
+.steps button:first-child[aria-current] + button svg { animation: cue 2.4s var(--ease) infinite; }
+@keyframes cue { 0%, 100% { translate: none; } 45% { translate: 0 6px; } }
 .steps svg { width: 11px; height: 15px; opacity: 0.45; transition: opacity 0.3s, transform 0.5s var(--ease); }
 .steps button[aria-current] svg { opacity: 1; transform: scale(1.55); }
+.steps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-aspect-ratio: 9/10) {
-    .drawn { width: 86%; top: 43%; }
-    .mark { left: 50%; translate: -50% 0; width: 118px; opacity: 0; transition: opacity 0.8s 1.3s; }
-    .stage[data-ready] .mark { opacity: 1; }
+/* Short screens: the title on one line leaves more room to the glass */
+@media (max-height: 700px) and (max-aspect-ratio: 9/10) {
+    .scene h2 { font-size: min(9.4vw, 4rem); }
+    .scene h2 > span { display: inline-block; margin: 0 0.2em 0 0; }
 }
 
 @media (min-aspect-ratio: 9/10) {
-    .mark { top: 29px; }
-    .shade { height: 46%; }
-    .welcome { bottom: 48px; grid-template-columns: 1fr auto; align-items: end; }
-    .welcome h1 { font-size: clamp(2.4rem, 5vw, 5rem); }
-    .scene { right: 50%; bottom: 50%; translate: 0 50%; }
-    .steps { bottom: 50%; translate: 0 50%; }
-    .shade { opacity: calc(1 - var(--away)); }
-    .sky { display: none; }
+    .stage { --bar: 0px; --logo: min(33vw, 74svh); --size: min(47vw, 84svh); display: block; background: radial-gradient(120lvh 100lvh at 66% 42%, #5f0416, #26010a); }
+    .table { position: absolute; top: 52%; right: 3vw; width: var(--size); margin: 0; translate: 0 -50%; container-type: normal; }
+    .glass { width: 102.1%; }
+    .shade { display: none; }
+    .veil::before { height: auto; bottom: 0; background: linear-gradient(100deg, rgb(30 0 6 / 0.72), rgb(30 0 6 / 0.34) 34%, transparent 62%); }
+    .brand { position: absolute; top: 13svh; left: var(--gutter); justify-self: start; }
+    .logo { transform: none; }
+    .motto { margin-top: 1.6svh; text-align: left; font-size: clamp(1.125rem, 1.6vw, 1.875rem); opacity: calc(1 - var(--open)); }
+    .scenes { position: absolute; top: 43svh; left: var(--gutter); right: 54%; margin: 0; }
+    .scene { align-self: start; }
+    .scene h2 { font-size: min(5.4vw, 11svh); }
+    .dish { margin: 1.6svh 0 1.2svh; font-size: clamp(1.125rem, 1.35vw, 1.5rem); }
+    .buy :global(.btn) { padding: 0 26px; }
+    .steps { right: auto; left: var(--gutter); bottom: 5svh; display: flex; gap: 30px; opacity: calc(1 - var(--open)); }
+    .steps button { display: flex; align-items: center; gap: 10px; width: auto; height: 44px; font-size: 1.0625rem; opacity: 0.62; transition: opacity 0.3s; }
+    .steps button[aria-current], .steps button:hover { opacity: 1; }
+    .steps svg { opacity: 1; }
+    .steps span { position: static; width: auto; height: auto; clip-path: none; }
+}
+/* Phones held sideways: everything above the menu bar */
+@media (min-aspect-ratio: 9/10) and (max-height: 560px) {
+    .stage { --logo: min(26vw, 60svh); }
+    .brand { top: 7svh; }
+    .motto { font-size: 1.125rem; }
+    .scenes { top: auto; bottom: calc(var(--dock) + 4px); }
+    .scene { align-self: end; }
+    .scene h2 { font-size: 9svh; }
+    .scene h2 > span { display: inline-block; margin: 0 0.2em 0 0; }
+    .dish { margin: 0; }
+    .steps { display: none; }
 }
 
-/* No 3D on this device: the logo, then the scenes one under the other */
+/* No film on this device: the first picture stays, the categories follow below */
 .hero[data-mode='still'] { height: auto; }
-.hero[data-mode='still'] .stage { position: relative; height: 100svh; }
-.hero[data-mode='still'] :is(.scenes, .steps, .canvas) { display: none; }
+.hero[data-mode='still'] .stage { position: relative; height: 100svh; --bar: 0px; }
+.hero[data-mode='still'] :is(.canvas, .steps) { display: none; }
 .hero[data-mode='still']::after { content: none; }
-.hero[data-mode='still'] .enter { display: none; }
-.through { animation: through 0.9s both; }
-@keyframes through { from { opacity: 0; } }

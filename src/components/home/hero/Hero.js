@@ -1,22 +1,24 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { filmImage, SCENES } from '@/content/film';
+import { filmFile, GLASS, SCENES } from '@/content/film';
 import { money, twoVoices } from '@/lib/format';
 import Logo, { Leaf } from '@/components/brand/Logo';
 import Title from '@/components/brand/Title';
 import NavLink from '@/components/site/NavLink';
 import { useSite } from '@/components/site/Site';
-import { LENGTH, progressAt, sceneAt } from './timeline';
+import { LENGTH, frameAt, openAt, progressAt, sceneAt } from './timeline';
 import styles from './Hero.module.css';
 
-/** The product linked to each scene: chosen in the admin, or found by its name. */
+/** Each scene shows a product (chosen in the admin, or found by its name) and, as its title, the category of this product. */
 function useScenes(menu) {
-    return useMemo(() => SCENES.map((scene) => {
+    return useMemo(() => SCENES.map((scene, i) => {
         const chosen = menu.cafe?.filmDishes?.[scene.key];
         const dish = menu.dishes.find((d) => d._id === chosen) || menu.dishes.find((d) => d.name.toLowerCase() === scene.dish.toLowerCase()) || null;
-        const [first, second] = twoVoices(dish?.name || scene.dish);
-        return { ...scene, dish, first, second };
+        const category = menu.collections.find((c) => c._id === dish?.collection) || (!dish && menu.collections[i]) || null;
+        const name = category?.name || dish?.name || scene.label;
+        const [first, second] = twoVoices(name);
+        return { ...scene, dish, category, name, first, second, count: category ? menu.dishes.filter((d) => d.collection === category._id).length : 0 };
     }), [menu]);
 }
 
@@ -25,65 +27,62 @@ export default function Hero() {
     const scenes = useScenes(menu);
     const root = useRef(null);
     const stage = useRef(null);
+    const glass = useRef(null);
     const canvas = useRef(null);
+    const captions = useRef(null);
     const [ready, setReady] = useState(false);
-    const [mode, setMode] = useState('waiting'); // waiting | film | still (no 3D on this device)
-    const [active, setActive] = useState(null);
+    const [mode, setMode] = useState('film'); // film | still (no film on this device)
+    const [active, setActive] = useState(SCENES[0].key);
 
     useEffect(() => {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let scene, closed = false;
+        let player, closed = false;
         const cleanups = [];
 
         (async () => {
-            const probe = document.createElement('canvas').getContext('webgl2');
-            probe?.getExtension('WEBGL_lose_context')?.loseContext();
-            if (reduced || !probe || !window.createImageBitmap) return setMode('still');
-            const { default: HeroScene } = await import('./scene');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.createImageBitmap) return setMode('still');
+            const { default: Player } = await import('./player');
             if (closed) return;
             const network = navigator.connection;
             try {
-                scene = new HeroScene(canvas.current, { onReady: () => setReady(true), coarse: Boolean(network?.saveData || /2g/.test(network?.effectiveType || '')) });
+                player = new Player(canvas.current, {
+                    poster: glass.current,
+                    captions: captions.current,
+                    onReady: () => setReady(true),
+                    coarse: Boolean(network?.saveData || /2g/.test(network?.effectiveType || '')),
+                });
             } catch {
                 return setMode('still');
             }
-            setMode('film');
 
             const onScroll = () => {
                 const box = root.current.getBoundingClientRect();
                 const progress = Math.min(1, Math.max(0, -box.top / (box.height - stage.current.offsetHeight)));
-                scene.setProgress(progress);
-                stage.current.style.setProperty('--away', Math.min(1, (progress * LENGTH) / 26).toFixed(3));
+                player.setProgress(progress);
+                const set = (name, value) => stage.current.style.setProperty(name, value.toFixed(3));
+                set('--away', Math.min(1, (progress * LENGTH) / 30));
+                set('--open', openAt(frameAt(progress)));
+                set('--end', Math.max(0, 1 - ((1 - progress) * LENGTH) / 30));
                 setActive(sceneAt(progress));
             };
             onScroll();
-            const visible = new IntersectionObserver(([entry]) => (entry.isIntersecting && !document.hidden ? scene.start() : scene.stop()));
+            const visible = new IntersectionObserver(([entry]) => (entry.isIntersecting && !document.hidden ? player.start() : player.stop()));
             visible.observe(root.current);
-            const size = new ResizeObserver(() => { scene.resize(); onScroll(); });
-            size.observe(canvas.current);
+            const size = new ResizeObserver(() => { player.resize(); onScroll(); });
+            for (const el of [canvas.current, glass.current, captions.current]) if (el) size.observe(el);
             const onVisibility = () => {
                 const box = root.current.getBoundingClientRect();
-                if (document.hidden) scene.stop();
-                else if (box.bottom > 0 && box.top < window.innerHeight) scene.start();
+                if (document.hidden) player.stop();
+                else if (box.bottom > 0 && box.top < window.innerHeight) player.start();
             };
-            const onPointer = (e) => { if (e.pointerType === 'mouse') scene.setTilt((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); };
-            let origin;
-            const onTilt = (e) => {
-                if (e.gamma == null) return;
-                origin ??= [e.gamma, e.beta];
-                origin = [origin[0] * 0.995 + e.gamma * 0.005, origin[1] * 0.995 + e.beta * 0.005];
-                scene.setTilt((e.gamma - origin[0]) / 22, (e.beta - origin[1]) / 22);
-            };
+            const onPointer = (e) => { if (e.pointerType === 'mouse') player.setTilt((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); };
             window.addEventListener('scroll', onScroll, { passive: true });
             window.addEventListener('pointermove', onPointer, { passive: true });
-            window.addEventListener('deviceorientation', onTilt);
             document.addEventListener('visibilitychange', onVisibility);
             cleanups.push(() => {
                 visible.disconnect();
                 size.disconnect();
                 window.removeEventListener('scroll', onScroll);
                 window.removeEventListener('pointermove', onPointer);
-                window.removeEventListener('deviceorientation', onTilt);
                 document.removeEventListener('visibilitychange', onVisibility);
             });
         })();
@@ -91,54 +90,63 @@ export default function Hero() {
         return () => {
             closed = true;
             cleanups.forEach((c) => c());
-            scene?.dispose();
+            player?.dispose();
         };
     }, []);
 
-    const jump = (scene) => {
-        const box = root.current;
-        window.scrollTo({ top: box.offsetTop + progressAt((scene.hold[0] + scene.hold[1]) / 2) * (box.offsetHeight - stage.current.offsetHeight), behavior: 'smooth' });
+    const jump = (scene, i) => {
+        const box = root.current, middle = i ? progressAt((scene.hold[0] + scene.hold[1]) / 2) : 0;
+        window.scrollTo({ top: box.offsetTop + middle * (box.offsetHeight - stage.current.offsetHeight), behavior: 'smooth' });
     };
 
     return (
         <section ref={root} className={styles.hero} data-mode={mode} style={{ '--length': LENGTH }} aria-label="BROWSE">
             <div ref={stage} className={styles.stage} data-ready={ready || undefined} data-scene={active || undefined}>
-                <Logo className={styles.drawn} title="">
-                    {/* Without 3D: the matcha seen through the leaf of the O */}
-                    {mode === 'still' && <image className={styles.through} href={filmImage(0)} x="271" y="23" width="86" height="117" preserveAspectRatio="xMidYMid slice" />}
-                </Logo>
-                <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
-                <div className={styles.sky} aria-hidden="true" />
-                <div className={styles.shade} aria-hidden="true" />
-                <Logo className={styles.mark} />
-
-                <div className={styles.welcome}>
-                    <Title as="h1" size="xl" first="Coffee, brunch" second="all-day & sweets" />
-                    <div className={styles.actions}>
-                        <NavLink href="/carte" className="btn btn--creme">Voir la carte</NavLink>
-                        <button type="button" className={`btn btn--nu ${styles.enter}`} onClick={() => jump(scenes[0])}><Leaf className={styles.cue} /> Entrer</button>
+                {/* The glass is in the page from the first second; the film starts exactly on it */}
+                {GLASS.length > 0 && (
+                    <div className={styles.table}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img ref={glass} className={styles.glass} src={filmFile('glass.webp')} width="1024" height="1024" alt="Verre de matcha glacé vu du dessus" fetchPriority="high" />
                     </div>
-                </div>
+                )}
+                <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+                <div className={styles.shade} aria-hidden="true" />
+                <div className={styles.veil} aria-hidden="true" />
 
-                <ol className={styles.scenes}>
-                    {scenes.map((scene) => (
-                        <li key={scene.key} className={styles.scene} data-on={active === scene.key || undefined}>
-                            <Title as="h2" size="l" first={scene.first} second={scene.second} />
-                            {scene.dish && (
-                                <div className={styles.buy}>
-                                    <button type="button" className="btn btn--creme" tabIndex={active === scene.key ? 0 : -1} onClick={(e) => quickAdd(scene.dish, e.currentTarget)}>
-                                        <Plus size={20} aria-hidden="true" /> Ajouter · {money(scene.dish.price, currency)}
+                <h1 className={styles.brand}>
+                    <Logo className={styles.logo} />
+                    <span className={styles.motto}>Coffee, brunch all-day & sweets</span>
+                </h1>
+
+                <ol ref={captions} className={styles.scenes}>
+                    {scenes.map((scene) => {
+                        const on = active === scene.key;
+                        return (
+                            <li key={scene.key} className={styles.scene} data-on={on || undefined}>
+                                <Title as="h2" size="l" first={scene.first} second={scene.second} />
+                                {scene.dish && (
+                                    <button type="button" className={styles.dish} tabIndex={on ? 0 : -1} onClick={() => openDish(scene.dish._id)}>
+                                        {scene.dish.name}, <strong>{money(scene.dish.price, currency)}</strong>
                                     </button>
-                                    <button type="button" className="btn btn--nu" tabIndex={active === scene.key ? 0 : -1} onClick={() => openDish(scene.dish._id)}>Détails</button>
+                                )}
+                                <div className={styles.buy}>
+                                    <NavLink href={scene.category ? `/carte#c-${scene.category._id}` : '/carte'} className="btn btn--creme" tabIndex={on ? 0 : -1}>
+                                        {scene.count > 1 ? `Voir les ${scene.count} produits` : 'Voir la carte'}
+                                    </NavLink>
+                                    {scene.dish && (
+                                        <button type="button" className="btn btn--ligne" tabIndex={on ? 0 : -1} aria-label={`Ajouter ${scene.dish.name} au panier`} onClick={(e) => quickAdd(scene.dish, e.currentTarget)}>
+                                            <Plus size={20} aria-hidden="true" /> Ajouter
+                                        </button>
+                                    )}
                                 </div>
-                            )}
-                        </li>
-                    ))}
+                            </li>
+                        );
+                    })}
                 </ol>
 
-                <nav className={styles.steps} aria-label="Scènes du film">
-                    {scenes.map((scene) => (
-                        <button key={scene.key} type="button" aria-label={scene.label} aria-current={active === scene.key || undefined} onClick={() => jump(scene)}><Leaf /></button>
+                <nav className={styles.steps} aria-label="Catégories">
+                    {scenes.map((scene, i) => (
+                        <button key={scene.key} type="button" aria-current={active === scene.key || undefined} onClick={() => jump(scene, i)}><Leaf /><span>{scene.name}</span></button>
                     ))}
                 </nav>
             </div>

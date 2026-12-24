@@ -1,25 +1,35 @@
-// The home film, moved by the customer's finger (see README, « Changer le film »). Images: /public/film/000.webp, 001.webp…
+// The home film, moved by the customer's finger (see README, « Changer le film »). In /public/film:
+// 000.webp, 001.webp… the images; motion.bin, how things move from one image to the next; glass.webp, the glass of the first image, alone.
 // FRAMES gives, for each image, its frame number in the original video.
-export const FRAMES = [50, 52, 55, 58, 62, 65, 68, 71, 73, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98, 100, 103, 105, 108, 110, 113, 115, 118, 120, 123, 125, 128, 130, 134, 137, 139, 142, 144, 147, 149, 152, 154, 157, 159, 160, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 189, 191, 194, 196, 200, 204, 207, 209, 211, 213, 215, 217, 219, 220, 222, 224, 225, 226, 228, 230, 231, 233, 234, 236, 238, 240, 241, 243, 246, 248, 251, 253, 256, 259, 262, 264, 267, 272, 276, 280, 282, 285, 290, 293, 296, 300, 304, 308, 312, 317, 320, 322, 325, 327, 330, 334, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 374, 378, 382, 384, 387, 389, 392, 395, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 425, 428, 432, 436, 440, 444, 446, 449, 451, 454, 458];
+export const FRAMES = [0, 3, 7, 11, 15, 18, 21, 24, 27, 30, 32, 34, 36, 37, 39, 40, 42, 44, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 72, 75, 79, 82, 85, 88, 91, 94, 96, 97, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 115, 117, 120, 124, 128, 132, 136, 140, 144, 148, 152, 156, 160, 164, 168, 171, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 195, 197, 198, 200, 201, 203, 207, 211, 214, 218, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 246, 247, 249, 251, 253, 256, 259, 261, 265, 268, 271, 273, 274, 275, 278, 280, 282, 284, 287];
 
-// Changes with the film: phones keep the images for a year.
-export const VERSION = '770d332d';
-export const filmImage = (index) => `/film/${String(index).padStart(3, '0')}.webp?v=${VERSION}`;
+// Changes with the film: phones keep these files for a year.
+export const VERSION = '25c468e3';
+export const filmFile = (name) => `/film/${name}?v=${VERSION}`;
+export const filmImage = (index) => filmFile(`${String(index).padStart(3, '0')}.webp`);
 
-// While nobody scrolls, the leaf of the O loops over the matcha swirl.
-export const IDLE = [50, 76];
-// Frame reached when the leaf fills the screen.
-export const INSIDE = 92;
+// Columns and rows of motion.bin, for each pair of images.
+export const MOTION = [12, 21];
+
+// The glass in the first images: centre and radius (in widths of the picture), angle (in degrees).
+// It stands alone on the page until it fills the screen. Empty for a film that does not start with a glass.
+export const GLASS = [
+    [0.0, 0.0, 0.4616, 0.0], [0.0012, -0.0, 0.4724, 6.99], [0.0026, 0.0, 0.4895, 16.8], [0.0041, 0.0003, 0.5105, 27.4], [0.0053, 0.0007, 0.533, 38.31], [0.0061, 0.0012, 0.5528, 46.89],
+    [0.0065, 0.0017, 0.5755, 55.75], [0.0066, 0.0025, 0.5998, 64.81], [0.0063, 0.0029, 0.6268, 74.32], [0.0058, 0.0031, 0.6564, 83.86], [0.0053, 0.003, 0.6794, 90.46], [0.0054, 0.0027, 0.7016, 97.31],
+    [0.0051, 0.0026, 0.7259, 104.26], [0.0048, 0.0027, 0.7386, 107.76], [0.0042, 0.0029, 0.7641, 114.78], [0.0036, 0.003, 0.7773, 118.31], [0.0038, 0.0029, 0.8063, 125.64], [0.0041, 0.0027, 0.8357, 133.3],
+    [0.0038, 0.0027, 0.8678, 140.75], [0.0036, 0.0028, 0.8843, 144.54], [0.0034, 0.003, 0.9026, 148.32], [0.0032, 0.0029, 0.9199, 152.07], [0.003, 0.0025, 0.9377, 155.97], [0.0029, 0.0023, 0.9588, 159.81],
+    [0.0025, 0.0018, 0.9779, 163.56], [0.0025, 0.0017, 0.9988, 167.22], [0.002, 0.0012, 1.0196, 170.91], [0.0017, 0.0008, 1.0397, 174.52], [0.0011, 0.0004, 1.0603, 178.02], [0.0008, -0.0005, 1.0824, 181.49],
+    [0.0005, -0.0008, 1.1041, 185.03], [-0.0007, -0.0013, 1.1271, 188.63], [-0.0011, -0.0024, 1.1493, 192.02], [-0.0021, -0.0026, 1.1763, 195.43], [-0.0029, -0.0031, 1.2037, 198.91],
+];
 
 /**
- * The scenes of the film. `from` / `to`: frames of the original video.
- * The product shown on a scene is chosen in the admin (Réglages); otherwise it is the one named `dish`.
- * `raise`: on phones, moves the picture up (share of its height) so that the caption does not hide the product.
+ * The scenes of the film: one per category. `hold`: the frames during which the caption is shown.
+ * The product of a scene is chosen in the admin (Réglages); otherwise it is the one named `dish`. Its category gives the title.
+ * `span`: top and bottom of the product in the picture (0 to 1). On phones it is kept between the logo and the caption.
+ * `focus`: on wide screens, the height of the picture shown in the middle of the screen.
  */
 export const SCENES = [
-    { key: 'matcha', label: 'Matcha', dish: 'Matcha glacé', from: 128, to: 186, hold: [160, 182], raise: 0.05 },
-    { key: 'latte', label: 'Latte', dish: 'Latte crème brûlée', from: 196, to: 246, hold: [211, 238] },
-    { key: 'toast', label: 'Toast', dish: 'Avocado toast', from: 262, to: 322, hold: [296, 317], raise: 0.12 },
-    { key: 'miel', label: 'Miel', dish: 'Pancakes au miel', from: 330, to: 384, hold: [341, 370], raise: 0.07 },
-    { key: 'chocolat', label: 'Chocolat', dish: 'Pancakes chocolat & fruits rouges', from: 392, to: 440, hold: [402, 418] },
+    { key: 'matcha', label: 'Matcha & Coffee', dish: 'Matcha glacé', hold: [0, 32], span: [0.24, 0.76], focus: 0.5 },
+    { key: 'toast', label: 'Brunch All-Day', dish: 'Avocado toast', hold: [114, 174], span: [0.47, 0.84], focus: 0.67 },
+    { key: 'chocolat', label: 'Sweets', dish: 'Pancakes chocolat & fruits rouges', hold: [246, 287], span: [0.19, 0.72], focus: 0.5 },
 ];

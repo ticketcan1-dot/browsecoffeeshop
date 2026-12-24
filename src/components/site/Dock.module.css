@@ -17,9 +17,7 @@
     backdrop-filter: blur(18px) saturate(1.3);
     box-shadow: 0 0 0 1px rgb(230 214 189 / 0.16), 0 14px 34px -10px rgb(20 0 5 / 0.65);
     view-transition-name: dock;
-    transition: translate 0.6s var(--ease), opacity 0.4s, visibility 0.4s;
 }
-.dock[data-hidden] { translate: 0 calc(100% + 40px); opacity: 0; visibility: hidden; }
 
 .home, .item {
     display: flex;
@@ -76,7 +74,6 @@
 
 @media (min-width: 900px) {
     .dock { left: auto; right: var(--gutter); bottom: auto; top: 15px; }
-    .dock[data-hidden] { translate: none; opacity: 1; visibility: visible; }
     .home, .item { min-height: 44px; }
     @media (hover: hover) { .item:hover, .home:hover { background: rgb(230 214 189 / 0.14); } .bag[data-full]:hover { background: #fff6e6; } }
 }

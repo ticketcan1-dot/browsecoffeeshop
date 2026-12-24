@@ -13,7 +13,7 @@ export const SUPPLEMENTS = [
 ];
 
 export const COLLECTIONS = [
-    { key: 'boissons', name: 'Matcha & Coffee', description: 'Fouettés, versés, brûlés au chalumeau.', image: 'matcha-latte' },
+    { key: 'boissons', name: 'Matcha & Coffee', description: 'Fouettés, versés, brûlés au chalumeau.', image: 'matcha-gobelet' },
     { key: 'brunch', name: 'Brunch All-Day', description: 'Le brunch n’a pas d’heure.', image: 'avocado-toast' },
     { key: 'sweets', name: 'Sweets', description: 'Pour finir, ou pour commencer.', image: 'pancakes-fruits' },
 ];
@@ -24,7 +24,7 @@ const sizes = [{ name: 'Moyen', price: 0 }, { name: 'Grand', price: 8 }];
 export const DISHES = [
     { name: 'Matcha glacé', collection: 'boissons', price: 38, image: 'matcha-glace', prepTime: 4, tags: ['Signature'], sizes, supplements: ['vanille', ...milk], ingredients: ['Matcha', 'Glaçons'], allergens: [],
         description: 'Matcha fouetté à la minute, versé sur de gros glaçons.' },
-    { name: 'Matcha latte', collection: 'boissons', price: 42, image: 'matcha-latte', prepTime: 5, tags: [], sizes, supplements: [...milk, 'vanille'], ingredients: ['Matcha', 'Lait', 'Glaçons'], allergens: ['Lait'],
+    { name: 'Matcha latte', collection: 'boissons', price: 42, image: 'matcha-gobelet', prepTime: 5, tags: [], sizes, supplements: [...milk, 'vanille'], ingredients: ['Matcha', 'Lait', 'Glaçons'], allergens: ['Lait'],
         description: 'Le matcha est versé devant vous, sur le lait bien froid.' },
     { name: 'Latte crème brûlée', collection: 'boissons', price: 48, image: 'latte-brulee', prepTime: 6, tags: ['Signature'], sizes: [], supplements: [...milk, 'shot'], ingredients: ['Espresso', 'Lait', 'Mousse de lait', 'Sucre caramélisé'], allergens: ['Lait'],
         description: 'Latte glacé, mousse épaisse et sucre brûlé qui craque sous la cuillère.' },

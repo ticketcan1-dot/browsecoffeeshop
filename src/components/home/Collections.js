@@ -41,7 +41,7 @@ export default function Collections() {
     return (
         <section className={styles.section}>
             <Title first="Envie" second="de quoi ?" className={styles.title} />
-            <ul ref={track} className={styles.track}>
+            <ul ref={track} className={styles.track} style={{ '--count': cards.length }}>
                 {cards.map((c) => {
                     const [first, second] = twoVoices(c.name);
                     return (

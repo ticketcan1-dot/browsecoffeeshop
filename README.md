@@ -1,6 +1,6 @@
 # BROWSE · site, commande et administration
 
-Le site du café : un film 3D sur l'accueil, la carte, le panier avec son code à scanner, l'espace serveur et l'espace responsable.
+Le site du café : un film qui avance avec le doigt sur l'accueil, la carte, le panier avec son code à scanner, l'espace serveur et l'espace responsable.
 Il utilise **la même base de données que le projet `restaurant`** : mêmes comptes, mêmes produits, collections, suppléments, tables et commandes. La partie 3D des plats n'est pas utilisée ici, et elle n'est jamais modifiée.
 
 | Adresse | Pour qui |
@@ -52,8 +52,19 @@ Il faut une vidéo verticale (9:16) et `ffmpeg`.
 npm run film -- ma-video.mp4
 ```
 
-La commande remplace les images de `public/film`. Il reste à régler les scènes dans `src/content/film.js` : le début, la fin et la pause de chaque produit. Les numéros sont ceux des images de la vidéo (secondes × images par seconde).
-Le produit vendu pendant chaque scène se choisit dans **Réglages**.
+La commande remplace les images de `public/film`. Il reste à régler :
+
+- les scènes dans `src/content/film.js` : une par catégorie, avec le début et la fin de sa pause. Les numéros sont ceux des images de la vidéo (secondes × images par seconde) ;
+- leur rythme dans `src/components/home/hero/timeline.js`.
+
+Pour un film plus fluide, mesurer ensuite le mouvement entre les images (Python, `numpy` et `opencv-python`) :
+
+```bash
+python3 scripts/motion.py
+```
+
+Le verre du début (`glass.webp` et la liste `GLASS`) ne vaut que pour la vidéo actuelle : avec une autre vidéo, le film commence directement par sa première image.
+Le produit vendu pendant chaque scène se choisit dans **Réglages**. Sa catégorie donne le titre.
 
 ## Travailler sur le site
 
@@ -71,7 +82,7 @@ npm run dev
 
 | Dossier | Contenu |
 | --- | --- |
-| `src/components/home/hero` | la scène 3D et le film |
+| `src/components/home/hero` | le film de l'accueil |
 | `src/components/{menu,cart}` | la carte et le panier |
 | `src/components/{staff,admin}` | l'espace serveur et l'espace responsable |
 | `src/models` | les mêmes collections que `restaurant`, plus `carttickets` et `staffmembers` |
