@@ -1,13 +1,9 @@
-/* --w: width of the photo, always 4:5 (a photo of 1200 x 1500 is shown whole); --add: size of the button on its sharp corner.
-   --gap: space between the two columns of a larger card. The photo keeps one of them, the text takes the other. */
-.card { --w: calc((100cqw - var(--gap, -100cqw)) / 2); --h: calc(var(--w) * 1.25); --add: 50px; position: relative; container-type: inline-size; }
-.open { display: flex; flex-wrap: wrap; align-items: end; column-gap: var(--gap, 0px); width: 100%; text-align: left; -webkit-tap-highlight-color: transparent; }
+/* --h: height of the photo, always 4:5; --add: size of the button that sits on its sharp corner */
+.card { --h: 125cqw; --add: 50px; position: relative; container-type: inline-size; }
+.open { display: grid; width: 100%; text-align: left; -webkit-tap-highlight-color: transparent; }
 .photo {
     position: relative;
     display: block;
-    flex: none;
-    align-self: start;
-    width: var(--w);
     height: var(--h);
     overflow: hidden;
     border-radius: var(--leaf-m);
@@ -27,14 +23,12 @@
     font-weight: 650;
     line-height: 1.2;
 }
-.text { flex: 1 1 40%; display: grid; gap: 4px; padding-top: 12px; }
-.name { padding-right: 6px; font: 700 var(--name, 1.125rem)/1.16 var(--display); text-wrap: balance; }
-.about { display: none; overflow: hidden; margin: 4px 0; font-size: 1rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
-.price { color: var(--encre-douce); font-weight: 600; font-variant-numeric: tabular-nums; }
+.name { margin-top: 12px; padding-right: 6px; font: 700 1.125rem/1.16 var(--display); text-wrap: balance; }
+.price { margin-top: 4px; color: var(--encre-douce); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .add {
     position: absolute;
-    left: calc(var(--w) - var(--add));
+    right: 0;
     top: calc(var(--h) - var(--add));
     display: grid;
     place-items: center;
@@ -48,17 +42,6 @@
 }
 .add:active { transform: scale(0.88); }
 .add[data-added] { background: var(--bordeaux); color: var(--creme); }
-
-/* Phones (2 columns): an odd product takes the whole row */
-@media (max-width: 899px) {
-    .card[data-wide] { --gap: 14px; --name: 1.375rem; }
-    .card[data-wide] .about { display: -webkit-box; -webkit-line-clamp: 4; }
-}
-/* Wide screens (4 columns): some products take two columns when a row is not full */
-@media (min-width: 900px) {
-    .card[data-broad] { --gap: 24px; --name: 1.75rem; }
-    .card[data-broad] .about { display: -webkit-box; font-size: 1.0625rem; }
-}
 
 @media (hover: hover) {
     .open:hover .image { scale: 1.05; }

@@ -6,11 +6,8 @@ import Photo from '@/components/Photo';
 import { useSite } from '@/components/site/Site';
 import styles from './ProductCard.module.css';
 
-/**
- * Every photo has the same 4:5 frame. A card can take two columns, to fill its row: `wide` on a phone,
- * `broad` on a wide screen. Its photo stays the same, and its text stands beside it.
- */
-export default function ProductCard({ dish, wide = false, broad = false, priority = false }) {
+/** Every photo has the same 4:5 frame, where a photo of 1200 x 1500 is shown whole. The name and the price stand under it. */
+export default function ProductCard({ dish, priority = false }) {
     const { currency, openDish, quickAdd } = useSite();
     const [added, setAdded] = useState(0);
     const photo = useRef(null);
@@ -22,17 +19,14 @@ export default function ProductCard({ dish, wide = false, broad = false, priorit
     }, [added]);
 
     return (
-        <article className={styles.card} data-wide={wide || undefined} data-broad={broad || undefined}>
+        <article className={styles.card}>
             <button type="button" className={styles.open} onClick={() => openDish(dish._id)} aria-label={`${dish.name}, ${money(dish.price, currency)}. Voir le détail`}>
                 <span ref={photo} className={styles.photo}>
                     <Photo src={dish.image} priority={priority} sizes="(min-width: 900px) 23vw, 46vw" className={styles.image} />
                     {dish.tags.includes('Nouveau') && <span className={styles.tag}>Nouveau</span>}
                 </span>
-                <span className={styles.text}>
-                    <span className={styles.name}>{dish.name}</span>
-                    {(wide || broad) && <span className={styles.about}>{dish.description}</span>}
-                    <span className={styles.price}>{dish.sizes.some((s) => s.price > 0) ? 'dès ' : ''}{money(dish.price, currency)}</span>
-                </span>
+                <span className={styles.name}>{dish.name}</span>
+                <span className={styles.price}>{dish.sizes.some((s) => s.price > 0) ? 'dès ' : ''}{money(dish.price, currency)}</span>
             </button>
             <button type="button" className={styles.add} data-added={added || undefined} aria-label={`Ajouter ${dish.name} au panier`}
                 onClick={() => { quickAdd(dish, photo.current); setAdded((n) => n + 1); }}>

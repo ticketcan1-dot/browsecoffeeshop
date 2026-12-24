@@ -40,7 +40,6 @@
 .found { min-height: 100svh; }
 .about { margin-top: 12px; max-width: 40ch; color: var(--encre-douce); font-size: 1.125rem; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 14px; margin-top: 26px; color: var(--encre); }
-@media (max-width: 899px) { .grid > [data-wide] { grid-column: 1 / -1; } }
 .empty { padding: 60px var(--gutter); }
 
 @media (min-width: 900px) {
@@ -54,5 +53,4 @@
     .search[data-open] { flex: none; }
     .group { scroll-margin-top: -46px; padding-top: 90px; }
     .grid { grid-template-columns: repeat(4, 1fr); gap: 46px 24px; margin-top: 40px; }
-    .grid > [data-broad] { grid-column: span 2; }
 }

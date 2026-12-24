@@ -112,10 +112,8 @@ export default function ProductForm({ dish, collections, supplements, onClose, o
                                 {form.photos[0] && <Photo src={form.photos[0]} sizes="320px" className={card.image} />}
                                 {form.tags.includes('Nouveau') && <span className={card.tag}>Nouveau</span>}
                             </span>
-                            <span className={card.text}>
-                                <span className={card.name}>{form.name || 'Nom du produit'}</span>
-                                <span className={card.price}>{form.sizes.some((s) => Number(number(s.price)) > 0) ? 'dès ' : ''}{money(number(form.price), currency)}</span>
-                            </span>
+                            <span className={card.name}>{form.name || 'Nom du produit'}</span>
+                            <span className={card.price}>{form.sizes.some((s) => Number(number(s.price)) > 0) ? 'dès ' : ''}{money(number(form.price), currency)}</span>
                         </div>
                         <span className={card.add}><Plus size={22} strokeWidth={2.4} /></span>
                     </div>

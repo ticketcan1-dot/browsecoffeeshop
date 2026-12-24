@@ -10,13 +10,6 @@ import styles from './Menu.module.css';
 
 const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-/** No hole at the end of a collection: which cards take two columns so that every row of 4 is full. */
-function isBroad(k, count) {
-    const missing = (4 - (count % 4)) % 4;
-    if (missing === 3) return k === 0 || (count > 1 && k >= count - 2);
-    return (missing > 0 && k === 0) || (missing === 2 && k === count - 1);
-}
-
 export default function Menu() {
     const { menu } = useSite();
     const [active, setActive] = useState(null);
@@ -98,7 +91,7 @@ export default function Menu() {
                         <Title size="l" first={first} second={second} />
                         {g.description && <p className={styles.about}>{g.description}</p>}
                         <div className={styles.grid}>
-                            {g.dishes.map((d, k) => <ProductCard key={d._id} dish={d} wide={k === 0 && g.dishes.length % 2 === 1} broad={isBroad(k, g.dishes.length)} priority={i === 0 && k < 2} />)}
+                            {g.dishes.map((d, k) => <ProductCard key={d._id} dish={d} priority={i === 0 && k < 2} />)}
                         </div>
                     </section>
                 );
