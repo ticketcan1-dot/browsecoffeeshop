@@ -13,7 +13,8 @@ Il utilise **la même base de données que le projet `restaurant`** : mêmes com
 ## Mettre en ligne (Vercel)
 
 1. Importer ce dépôt : Vercel reconnaît Next.js tout seul, il n'y a rien à régler.
-2. Ajouter les variables ci-dessous (**Settings, Environment Variables**), puis lancer le déploiement.
+2. Lancer le déploiement : le site s'ouvre tout de suite avec la carte d'exemple.
+3. Ajouter les variables ci-dessous (**Settings, Environment Variables**), puis relancer le déploiement (**Redeploy**) pour ouvrir les commandes et l'admin.
 
 | Variable | Valeur |
 | --- | --- |
@@ -22,6 +23,7 @@ Il utilise **la même base de données que le projet `restaurant`** : mêmes com
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | les mêmes que dans le projet `restaurant` |
 | `RESTAURANT_SLUG` | `browse` (le nom court du café dans la base) |
 | `APP_URL` | l'adresse du site, par exemple `https://browse.exemple.com` |
+| `CAFE_TIME_ZONE` | facultatif : le fuseau horaire du café, `Africa/Casablanca` par défaut |
 
 Sans base de données, le site s'ouvre quand même avec la carte d'exemple. C'est pratique pour le montrer, mais les paniers n'ont pas de code.
 

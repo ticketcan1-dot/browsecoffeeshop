@@ -3,7 +3,7 @@ import { handler, ok, requireStaff, HttpError } from '@/lib/api';
 import { priceItems } from '@/lib/pricing';
 import { trackedUntil } from '@/lib/tickets';
 import { readCode } from '@/lib/codes';
-import { TAKEAWAY } from '@/lib/site';
+import { CAFE_TIME_ZONE, TAKEAWAY } from '@/lib/site';
 import CartTicket from '@/models/CartTicket';
 import Order from '@/models/Order';
 import Table from '@/models/Table';
@@ -15,7 +15,7 @@ async function find(restaurantId, params) {
 }
 
 const alreadyDone = (ticket) => {
-    const at = ticket.updatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: process.env.CAFE_TIME_ZONE || undefined });
+    const at = ticket.updatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: CAFE_TIME_ZONE });
     return new HttpError(409, `Commande déjà validée${ticket.validatedBy ? ` par ${ticket.validatedBy}` : ''} à ${at}.`, 'ordered');
 };
 

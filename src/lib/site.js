@@ -1,6 +1,9 @@
 /** The café shown by this site: its slug in the shared database. */
 export const SITE_SLUG = (process.env.RESTAURANT_SLUG || 'browse').trim().toLowerCase();
 
+/** Hosting servers run on universal time: the hours written by the server use the café's. */
+export const CAFE_TIME_ZONE = process.env.CAFE_TIME_ZONE || 'Africa/Casablanca';
+
 /** Public address of the site (APP_URL), typed with or without "https://". Null when it is not set. */
 export const SITE_ORIGIN = (() => {
     const typed = (process.env.APP_URL || '').trim();
