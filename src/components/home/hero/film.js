@@ -3,7 +3,10 @@ import { FRAMES, IDLE, filmImage } from '@/content/film';
 
 const COUNT = FRAMES.length;
 
-/** Loading order: the idle loop first, then one image out of 8, 4, 2, 1: the film is usable very early. */
+/**
+ * Loading order: the idle loop first, then one image out of 8, 4, 2, 1: the film is usable very early.
+ * As soon as the whole film exists roughly (one out of 8), the scene being watched goes first: see `hurry`.
+ */
 function loadingOrder(coarse) {
     const order = [];
     const add = (i) => { if (!order.includes(i)) order.push(i); };
@@ -41,9 +44,10 @@ export default class Film {
     }
 
     load(order) {
+        this.queue = order;
         const next = async () => {
-            while (order.length && !this.abort.signal.aborted) {
-                const i = order.shift();
+            while (this.queue.length && !this.abort.signal.aborted) {
+                const i = this.queue.shift();
                 try {
                     const response = await fetch(filmImage(i), { signal: this.abort.signal });
                     if (response.ok) this.blobs[i] = await response.blob();
@@ -51,6 +55,12 @@ export default class Film {
             }
         };
         for (let k = 0; k < 6; k++) next();
+    }
+
+    hurry(wanted) {
+        if (this.queue.some((i) => i % 8 === 0)) return;
+        const first = wanted.filter((i) => this.queue.includes(i));
+        if (first.some((i, k) => this.queue[k] !== i)) this.queue = [...first, ...this.queue.filter((i) => !first.includes(i))];
     }
 
     async decode(i) {
@@ -76,6 +86,7 @@ export default class Film {
         const wanted = [];
         for (let k = 0; k < 9; k++) wanted.push(base + k * direction);
         wanted.push(base - direction, base - 2 * direction);
+        if (this.queue.length) this.hurry(wanted);
         for (const i of wanted) {
             if (this.decoding.size >= 4) break;
             if (i < 0 || i >= COUNT || this.bitmaps.has(i) || this.decoding.has(i)) continue;

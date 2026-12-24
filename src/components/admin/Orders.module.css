@@ -11,7 +11,6 @@
 
 .board section { display: none; gap: 14px; }
 .board section[data-shown] { display: grid; }
-.board h2 { display: none; }
 .none { padding: 30px 0; color: var(--encre-douce); }
 
 .day { display: grid; gap: 34px; margin-top: 54px; }
@@ -31,6 +30,11 @@
     .pick { display: none; }
     .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
     .board section { display: grid; }
-    .board h2 { display: block; font: 700 1.25rem/1.2 var(--display); color: var(--bordeaux); }
+    .board h2 { font: 700 1.25rem/1.2 var(--display); color: var(--bordeaux); }
     .day { grid-template-columns: 2fr 1fr; }
+}
+
+/* Phones: the tabs already show the status, its heading is only read aloud */
+@media (max-width: 959.9px) {
+    .board h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }

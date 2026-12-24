@@ -150,6 +150,7 @@ export default function Cart() {
                                 {view?.link ? (
                                     <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE }}>
                                         <QrCode text={view.link} className={styles.qr} />
+                                        <Barcode text={view.code} className={styles.bars} />
                                         <p className={styles.letters} aria-label={`Code ${[...view.code].join(' ')}`}>{view.code}</p>
                                     </motion.div>
                                 ) : <div className={styles.waiting}><Leaf /></div>}
@@ -161,7 +162,6 @@ export default function Cart() {
                             <Tear />
                             <ul className={styles.lines}><AnimatePresence initial={false}>{lines.map((l) => <Line key={l.key} line={l} currency={currency} />)}</AnimatePresence></ul>
                             <p className={styles.total}><span>{plural(count, 'article')}</span><strong>{money(cartTotal(lines), currency)}</strong></p>
-                            {view?.code && <Barcode text={view.code} className={styles.bars} />}
                         </Paper>
                     </motion.div>
                     <div className={styles.actions}>
