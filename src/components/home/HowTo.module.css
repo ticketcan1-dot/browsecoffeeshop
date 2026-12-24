@@ -1,0 +1,61 @@
+.section {
+    display: grid;
+    gap: 40px;
+    padding: 96px var(--gutter) 110px;
+    background: var(--papier);
+    color: var(--bordeaux);
+    overflow: clip;
+}
+.steps { display: grid; gap: 18px; color: var(--encre); font-size: 1.125rem; }
+.steps li { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; }
+.steps span { font: italic 300 2rem/1 var(--voice); color: var(--bordeaux); }
+.steps strong { font-weight: 700; }
+
+.scene { position: relative; display: grid; justify-items: center; padding: 26px 0 44px; perspective: 1000px; }
+.ticket {
+    width: min(272px, 74vw);
+    text-align: center;
+    color: var(--bordeaux);
+    transform: rotateX(34deg) rotateY(-26deg) rotateZ(9deg) translateY(40px);
+    transition: transform 1.3s var(--ease);
+}
+.scene[data-on] .ticket { transform: rotateX(4deg) rotateY(-9deg) rotateZ(-3deg); }
+.logo { width: 104px; margin: 2px auto 14px; color: var(--bordeaux); }
+.window { position: relative; }
+.qr { width: 100%; color: var(--bordeaux-nuit); }
+.beam {
+    position: absolute;
+    inset: 0 -8px auto;
+    height: 3px;
+    background: var(--caramel);
+    box-shadow: 0 0 26px 7px rgb(214 140 58 / 0.55);
+    opacity: 0;
+}
+.scene[data-on] .beam { animation: beam 1.5s 1s ease-in-out 1 both; }
+@keyframes beam { 0% { top: 0; opacity: 0; } 12%, 45% { opacity: 1; } 50% { top: 100%; } 88% { opacity: 1; } 100% { top: 0; opacity: 0; } }
+.code { margin-top: 8px; font: 700 2.5rem/1 var(--display); letter-spacing: 0.1em; text-indent: 0.1em; }
+.done {
+    position: absolute;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: var(--leaf-s);
+    background: var(--bordeaux);
+    color: var(--creme);
+    font-weight: 650;
+    box-shadow: 0 16px 30px -10px rgb(40 0 8 / 0.55);
+    opacity: 0;
+    translate: 0 30px;
+    scale: 0.92;
+}
+.scene[data-on] .done { opacity: 1; translate: none; scale: 1; transition: opacity 0.3s 2.4s, translate 0.7s 2.4s var(--spring), scale 0.7s 2.4s var(--spring); }
+
+@media (min-width: 900px) {
+    .section { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 60px; padding-block: 130px; }
+    .title { grid-row: 2; }
+    .steps { grid-row: 3; max-width: 34ch; }
+    .scene { grid-column: 2; grid-row: 1 / -1; align-content: center; }
+    .ticket { width: 330px; }
+}

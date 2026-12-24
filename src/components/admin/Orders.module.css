@@ -1,0 +1,36 @@
+.code { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: var(--leaf-s); background: #fffaf2; box-shadow: inset 0 0 0 1.5px rgb(92 3 21 / 0.22); color: var(--bordeaux); }
+.code:focus-within { box-shadow: inset 0 0 0 2px var(--bordeaux); }
+.code input { width: 9.5em; border: 0; background: none; outline: none; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; }
+.code input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--encre-douce); }
+.error { margin-bottom: 16px; color: var(--alerte); font-weight: 600; }
+
+.pick { display: flex; gap: 6px; margin: 0 -18px 18px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
+.pick button { flex: none; min-height: 46px; padding: 0 14px; border-radius: var(--leaf-xs); font-weight: 650; box-shadow: inset 0 0 0 1.5px rgb(92 3 21 / 0.2); }
+.pick button[aria-selected='true'] { background: var(--bordeaux); color: var(--creme); box-shadow: none; }
+.pick b, .board h2 b { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: 0.75; }
+
+.board section { display: none; gap: 14px; }
+.board section[data-shown] { display: grid; }
+.board h2 { display: none; }
+.none { padding: 30px 0; color: var(--encre-douce); }
+
+.day { display: grid; gap: 34px; margin-top: 54px; }
+.day h2 { font: 700 1.375rem/1.2 var(--display); color: var(--bordeaux); }
+.best { display: grid; gap: 10px; margin-top: 16px; font-weight: 600; }
+.best li { display: flex; align-items: center; gap: 14px; }
+.best b { display: grid; place-items: center; min-width: 34px; height: 30px; padding: 0 6px; border-radius: 2px 10px 2px 10px; background: rgb(92 3 21 / 0.09); color: var(--bordeaux); font-variant-numeric: tabular-nums; }
+.average { margin-top: 12px; font: italic 300 3.5rem/1 var(--voice); color: var(--bordeaux); }
+
+.past { margin-top: 44px; }
+.past summary { padding: 12px 0; font-weight: 650; cursor: pointer; }
+.past > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-top: 12px; }
+
+.over { position: fixed; z-index: 60; inset: 0; background: rgb(30 0 6 / 0.55); }
+
+@media (min-width: 960px) {
+    .pick { display: none; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+    .board section { display: grid; }
+    .board h2 { display: block; font: 700 1.25rem/1.2 var(--display); color: var(--bordeaux); }
+    .day { grid-template-columns: 2fr 1fr; }
+}

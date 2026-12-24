@@ -1,0 +1,151 @@
+.hero {
+    position: relative;
+    height: calc(100lvh + var(--length) * 1svh);
+    background: linear-gradient(var(--bordeaux) 0 60%, var(--cacao) 90%);
+    color: var(--creme);
+}
+/* The film sinks into the next section */
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 32svh;
+    background: linear-gradient(transparent, rgb(from var(--cacao) r g b / 0.62) 58%, var(--cacao));
+    pointer-events: none;
+}
+.stage {
+    --away: 0;
+    /* Phones hide their address bar while scrolling: texts keep clear of it */
+    --bar: calc(100lvh - 100svh);
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    overflow: hidden;
+}
+
+.drawn {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 70%;
+    translate: -50% -50%;
+    color: #ecdfca;
+    transition: opacity 0.35s 0.3s;
+}
+.canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.45s;
+}
+.stage[data-ready] .canvas { opacity: 1; }
+.stage[data-ready] .drawn { opacity: 0; }
+
+.shade {
+    position: absolute;
+    inset: auto 0 0;
+    height: 58%;
+    background: linear-gradient(to top, rgb(30 0 6 / 0.92), rgb(30 0 6 / 0.72) 34%, rgb(30 0 6 / 0.28) 72%, transparent);
+    pointer-events: none;
+}
+
+.sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 24%;
+    background: linear-gradient(rgb(30 0 6 / 0.5), transparent);
+    opacity: var(--away);
+    pointer-events: none;
+}
+
+.mark {
+    position: absolute;
+    top: calc(22px + env(safe-area-inset-top));
+    left: var(--gutter);
+    width: 128px;
+    opacity: clamp(0, var(--away) * 3, 1);
+}
+
+.welcome {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(var(--bar) + 34px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 26px;
+    opacity: calc(1 - var(--away) * 1.4);
+    transform: translateY(calc(var(--away) * -60px));
+    visibility: visible;
+}
+.actions { display: flex; align-items: center; gap: 12px; }
+.enter { gap: 12px; }
+.cue { width: 15px; height: 21px; animation: cue 2.2s var(--ease) infinite; }
+@keyframes cue { 0%, 100% { transform: none; } 45% { transform: translateY(7px) scale(1.12); } }
+
+.scenes { position: absolute; inset: 0; pointer-events: none; }
+.scene {
+    position: absolute;
+    left: var(--gutter);
+    right: calc(var(--gutter) + 34px);
+    bottom: calc(var(--dock) + 26px);
+    display: grid;
+    gap: 20px;
+    visibility: hidden;
+    transition: visibility 0.4s;
+}
+.scene h2 > span, .buy {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.3s, transform 0.45s ease-in;
+}
+.scene[data-on] { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.scene[data-on] h2 > span, .scene[data-on] .buy {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s, transform 0.8s var(--ease);
+}
+.scene[data-on] h2 > span:nth-child(2) { transition-delay: 0.07s; }
+.scene[data-on] .buy { transition-delay: 0.15s; }
+.buy { display: flex; align-items: center; gap: 8px; }
+
+.steps {
+    position: absolute;
+    right: calc(var(--gutter) - 14px);
+    bottom: calc(var(--dock) + 26px);
+    display: grid;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s;
+}
+.stage[data-scene] .steps { opacity: 1; visibility: visible; }
+.steps button { display: grid; place-items: center; width: 44px; height: 34px; -webkit-tap-highlight-color: transparent; }
+.steps svg { width: 11px; height: 15px; opacity: 0.45; transition: opacity 0.3s, transform 0.5s var(--ease); }
+.steps button[aria-current] svg { opacity: 1; transform: scale(1.55); }
+
+@media (max-aspect-ratio: 9/10) {
+    .drawn { width: 86%; top: 43%; }
+    .mark { left: 50%; translate: -50% 0; width: 118px; opacity: 0; transition: opacity 0.8s 1.3s; }
+    .stage[data-ready] .mark { opacity: 1; }
+}
+
+@media (min-aspect-ratio: 9/10) {
+    .mark { top: 29px; }
+    .shade { height: 46%; }
+    .welcome { bottom: 48px; grid-template-columns: 1fr auto; align-items: end; }
+    .welcome h1 { font-size: clamp(2.4rem, 5vw, 5rem); }
+    .scene { right: 50%; bottom: 50%; translate: 0 50%; }
+    .steps { bottom: 50%; translate: 0 50%; }
+    .shade { opacity: calc(1 - var(--away)); }
+    .sky { display: none; }
+}
+
+/* No 3D on this device: the logo, then the scenes one under the other */
+.hero[data-mode='still'] { height: auto; }
+.hero[data-mode='still'] .stage { position: relative; height: 100svh; }
+.hero[data-mode='still'] :is(.scenes, .steps, .canvas) { display: none; }
+.hero[data-mode='still']::after { content: none; }
+.hero[data-mode='still'] .enter { display: none; }
+.through { animation: through 0.9s both; }
+@keyframes through { from { opacity: 0; } }

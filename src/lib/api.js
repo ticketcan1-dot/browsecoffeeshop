@@ -1,0 +1,111 @@
+import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
+import dbConnect, { connected } from '@/lib/db';
+import User from '@/models/User';
+import Restaurant from '@/models/Restaurant';
+import StaffMember from '@/models/StaffMember';
+import mongoose from 'mongoose';
+import { getSettings, accessFor } from '@/lib/subscription';
+import { SITE_SLUG } from '@/lib/site';
+
+export class HttpError extends Error {
+    constructor(status, message, code) {
+        super(message);
+        this.status = status;
+        this.code = code;
+    }
+}
+
+export const ok = (data, status = 200) => NextResponse.json({ success: true, data }, { status });
+
+/** Wraps a route handler: connects to the database and turns thrown errors into JSON responses. */
+export function handler(fn) {
+    return async (request, ctx) => {
+        try {
+            if (!connected()) throw new HttpError(503, 'Carte d’exemple : les codes arrivent dès que la base de données est reliée.', 'example');
+            await dbConnect();
+            return await fn(request, ctx);
+        } catch (error) {
+            const status = error instanceof HttpError ? error.status
+                : error?.name === 'ValidationError' || error?.name === 'CastError' || error instanceof SyntaxError ? 400
+                    : error?.code === 11000 ? 409 : 500;
+            if (status === 500) console.error(error);
+            const message = error?.code === 11000 ? 'Ce nom existe déjà.'
+                : error?.name === 'ValidationError' ? Object.values(error.errors || {})[0]?.message || 'Formulaire incomplet.'
+                    : status === 500 ? 'Le serveur a rencontré un problème. Réessayez.' : error.message;
+            return NextResponse.json({ success: false, error: message, code: typeof error?.code === 'string' ? error.code : undefined }, { status });
+        }
+    };
+}
+
+export const siteRestaurant = () => Restaurant.findOne({ slug: SITE_SLUG });
+
+/**
+ * The café and what its manager may do, with the same rules as the "restaurant" project:
+ * approved account, live subscription, restrictions set by the super-admin.
+ */
+export async function requireManager({ write = false } = {}) {
+    const user = (await auth())?.user;
+    if (user?.role !== 'superadmin' && user?.role !== 'manager') throw new HttpError(401, 'Connectez-vous pour continuer.');
+
+    const [restaurant, settings] = await Promise.all([siteRestaurant(), getSettings()]);
+    if (!restaurant) throw new HttpError(404, `Le café « ${SITE_SLUG} » n’existe pas encore dans la base.`, 'setup');
+
+    if (user.role === 'superadmin') {
+        return { user: { id: 'superadmin', name: 'Administrateur' }, restaurant, restaurantId: restaurant._id, access: { ...accessFor(restaurant, settings), canEdit: true, maxDishes: null }, superadmin: true };
+    }
+
+    const account = await User.findById(user.id);
+    if (!account || account.status !== 'approved') throw new HttpError(403, 'Votre compte n’est pas (ou plus) validé.');
+    if (!account.restaurant?.equals(restaurant._id)) throw new HttpError(403, 'Ce compte gère un autre établissement.');
+    if (restaurant.status !== 'approved') throw new HttpError(403, 'Établissement non validé.');
+    const access = accessFor(restaurant, settings);
+    if (write && !access.canEdit) {
+        throw access.live
+            ? new HttpError(402, 'Votre compte est en lecture seule.', 'read_only')
+            : new HttpError(402, 'Votre abonnement a expiré : la carte ne peut plus être modifiée.', 'subscription_expired');
+    }
+    return { user: { id: account._id.toString(), name: account.name }, restaurant, restaurantId: restaurant._id, access, superadmin: false };
+}
+
+export async function requireSuperAdmin() {
+    const user = (await auth())?.user;
+    if (user?.role !== 'superadmin') throw new HttpError(401, 'Réservé à l’administrateur.');
+}
+
+/** A waiter with a connected phone, or the manager. */
+export async function requireStaff() {
+    const user = (await auth())?.user;
+    if (user?.role !== 'staff') return requireManager();
+    const [member, restaurant] = await Promise.all([StaffMember.findById(user.id), siteRestaurant()]);
+    if (!member?.isActive || member.sessionVersion !== user.sessionVersion || !restaurant || !member.restaurant.equals(restaurant._id)) {
+        throw new HttpError(401, 'Votre accès a été retiré. Demandez un nouveau code au responsable.');
+    }
+    return { user: { id: member._id.toString(), name: member.name }, restaurant, restaurantId: restaurant._id };
+}
+
+/** The café as customers see it: approved, with a live subscription. */
+export async function publicRestaurant() {
+    const restaurant = await siteRestaurant();
+    if (!restaurant || restaurant.status !== 'approved') throw new HttpError(404, 'La carte n’est pas encore en ligne.', 'unavailable');
+    const access = accessFor(restaurant, await getSettings());
+    if (!access.live) throw new HttpError(404, 'La carte est momentanément indisponible.', 'unavailable');
+    return { restaurant, access };
+}
+
+/** Strips the fields a browser must never set directly. */
+export function sanitize(body, allowed) {
+    return Object.fromEntries(Object.entries(body || {}).filter(([key]) => allowed.includes(key)));
+}
+
+export function assertId(id) {
+    if (!mongoose.isValidObjectId(id)) throw new HttpError(400, 'Identifiant invalide.');
+}
+
+/** Public address of the site, used inside the QR codes. */
+export function siteOrigin(headers) {
+    if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, '');
+    const host = headers.get('x-forwarded-host') || headers.get('host');
+    const proto = headers.get('x-forwarded-proto') || (/^(localhost|127\.)/.test(host || '') ? 'http' : 'https');
+    return `${proto}://${host}`;
+}

@@ -1,0 +1,78 @@
+# BROWSE · site, commande et administration
+
+Le site du café : un film 3D sur l'accueil, la carte, le panier avec son code à scanner, l'espace serveur et l'espace responsable.
+Il utilise **la même base de données que le projet `restaurant`** : mêmes comptes, mêmes produits, collections, suppléments, tables et commandes. La partie 3D des plats n'est pas utilisée ici, et elle n'est jamais modifiée.
+
+| Adresse | Pour qui |
+| --- | --- |
+| `/` et `/carte` | les clients |
+| `/panier` | le client montre son code, puis suit sa commande |
+| `/serveur` | le serveur scanne le code et valide |
+| `/admin` | le responsable : commandes, produits, collections, salle, réglages |
+
+## Mettre en ligne (Vercel)
+
+1. Importer ce dépôt : Vercel reconnaît Next.js tout seul, il n'y a rien à régler.
+2. Ajouter les variables ci-dessous (**Settings, Environment Variables**), puis lancer le déploiement.
+
+| Variable | Valeur |
+| --- | --- |
+| `MONGODB_URI` | la même que dans le projet `restaurant` |
+| `AUTH_SECRET` | un long texte secret (`npx auth secret`) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | les mêmes que dans le projet `restaurant` |
+| `RESTAURANT_SLUG` | `browse` (le nom court du café dans la base) |
+| `APP_URL` | l'adresse du site, par exemple `https://browse.exemple.com` |
+
+Sans base de données, le site s'ouvre quand même avec la carte d'exemple. C'est pratique pour le montrer, mais les paniers n'ont pas de code.
+
+## Première ouverture
+
+1. Aller sur `/admin` et se connecter avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
+2. Créer le café et le compte de son gérant.
+3. Dans **Produits**, ajouter un produit ou choisir « Utiliser la carte d'exemple ». Les noms, descriptions et prix de cet exemple sont inventés : tout se modifie.
+4. Dans **Salle**, ajouter les tables, imprimer leurs QR codes, puis créer un accès pour chaque serveur (un code à scanner une seule fois avec son téléphone).
+
+Si le café existe déjà dans `restaurant`, il suffit de mettre son nom court dans `RESTAURANT_SLUG` : sa carte apparaît tout de suite.
+
+## Le parcours d'une commande
+
+1. Le client compose son panier. Un code de 4 lettres, un QR code et un code-barres s'affichent. Ils restent les mêmes s'il change son panier.
+2. Le serveur scanne avec son téléphone ou une douchette, ou tape les 4 lettres. Il choisit la table et valide.
+3. La commande arrive dans `/admin` et dans l'admin du projet `restaurant`. Le client la suit sur son téléphone.
+
+Les prix sont toujours recalculés par le serveur à partir de la base.
+
+## Changer le film
+
+Il faut une vidéo verticale (9:16) et `ffmpeg`.
+
+```bash
+npm run film -- ma-video.mp4
+```
+
+La commande remplace les images de `public/film`. Il reste à régler les scènes dans `src/content/film.js` : le début, la fin et la pause de chaque produit. Les numéros sont ceux des images de la vidéo (secondes × images par seconde).
+Le produit vendu pendant chaque scène se choisit dans **Réglages**.
+
+## Travailler sur le site
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/components/home/hero` | la scène 3D et le film |
+| `src/components/{menu,cart}` | la carte et le panier |
+| `src/components/{staff,admin}` | l'espace serveur et l'espace responsable |
+| `src/models` | les mêmes collections que `restaurant`, plus `carttickets` et `staffmembers` |
+| `src/lib/prompt.js` | le modèle de prompt photo, copié depuis la fiche d'un produit |
+
+Polices : Fraunces et Sofia Sans, sous licence libre (`src/fonts/OFL.txt`).

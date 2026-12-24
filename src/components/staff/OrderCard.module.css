@@ -1,0 +1,34 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
+    border-radius: var(--leaf-m);
+    background: #fffaf2;
+    color: var(--encre);
+    box-shadow: 0 1px 0 rgb(92 3 21 / 0.1), 0 10px 26px -18px rgb(60 0 12 / 0.55);
+    animation: appear 0.5s var(--ease);
+}
+.head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.head h3 { font: 700 1.75rem/1.05 var(--display); color: var(--bordeaux); }
+.steps { display: flex; gap: 5px; color: var(--bordeaux); }
+.steps svg { width: 10px; height: 14px; opacity: 0.2; transition: opacity 0.4s, transform 0.5s var(--spring); }
+.steps svg[data-on] { opacity: 1; }
+.meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--encre-douce); font-size: 1rem; }
+.meta [data-late] { color: var(--alerte); font-weight: 700; }
+.who { grid-column: 1 / -1; font-weight: 600; }
+
+.lines { display: grid; gap: 8px; margin: 14px 0; }
+.lines li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; font-weight: 600; line-height: 1.35; }
+.lines b { display: grid; place-items: center; height: 26px; border-radius: 2px 9px 2px 9px; background: rgb(92 3 21 / 0.09); color: var(--bordeaux); font-variant-numeric: tabular-nums; }
+.lines small { display: block; color: var(--encre-douce); font-size: 1rem; font-weight: 450; }
+.note { margin-bottom: 14px; padding: 10px 14px; border-radius: var(--leaf-xs); background: rgb(176 111 44 / 0.16); font-weight: 600; overflow-wrap: anywhere; }
+
+.foot { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.foot strong, .foot p { margin-right: auto; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.foot strong { white-space: nowrap; }
+.foot p { font-weight: 600; font-size: 1rem; line-height: 1.25; }
+.foot :global(.btn) { min-height: 48px; padding: 0 16px; font-size: 1rem; }
+.cancel { min-height: 48px; padding: 0 10px; color: var(--encre-douce); font-size: 1rem; text-decoration: underline; text-underline-offset: 3px; }
+
+.card[data-status='delivered'], .card[data-status='cancelled'] { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(92 3 21 / 0.16); }
+.card[data-status='cancelled'] :is(h3, .lines, strong) { text-decoration: line-through; opacity: 0.55; }

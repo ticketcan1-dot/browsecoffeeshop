@@ -1,0 +1,31 @@
+.page { min-height: 100vh; background: var(--papier-ombre); }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 20px; padding: 12px 22px; background: var(--papier); }
+.bar a { font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.bar p { flex: 1; color: var(--encre-douce); }
+.sheet { display: grid; grid-template-columns: repeat(2, 90mm); justify-content: center; gap: 6mm; padding: 10mm 0; }
+.card {
+    display: grid;
+    justify-items: center;
+    align-content: space-between;
+    width: 90mm;
+    height: 130mm;
+    padding: 9mm 8mm 7mm;
+    border-radius: 1.5mm 16mm 1.5mm 16mm;
+    background: var(--bordeaux);
+    color: var(--creme);
+    text-align: center;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+.logo { width: 44mm; }
+.qr { width: 58mm; padding: 2.5mm; border-radius: 1.5mm 10mm 1.5mm 10mm; background: #f4e9d8; color: var(--bordeaux-nuit); }
+.card .words { font-size: 7.4mm; line-height: 1; }
+.card p { font-weight: 650; font-size: 4.6mm; }
+@media (max-width: 800px) { .sheet { grid-template-columns: 90mm; } .bar { flex-wrap: wrap; gap: 10px; } }
+@media print {
+    @page { size: A4; margin: 8mm; }
+    .bar { display: none; }
+    .page { background: none; }
+    .sheet { grid-template-columns: repeat(2, 90mm); padding: 0; gap: 5mm; }
+}

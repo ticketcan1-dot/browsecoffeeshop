@@ -1,0 +1,14 @@
+.orders { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 760px; padding: 20px 22px; border-radius: var(--leaf-m); background: var(--bordeaux); color: var(--creme); }
+.orders h2 { font: 700 1.375rem/1.2 var(--display); }
+.orders p { margin-top: 4px; }
+.form { display: grid; gap: 54px; max-width: 760px; margin-top: 44px; }
+.form h2 { margin-bottom: 18px; font: 700 1.5rem/1.2 var(--display); color: var(--bordeaux); }
+.form section > p { margin: -10px 0 18px; color: var(--encre-douce); }
+.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 14px; }
+.scenes label { display: grid; gap: 8px; font-weight: 650; }
+.image { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--leaf-m); background: var(--papier-ombre); }
+.scenes select { width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--leaf-xs); background: #fffaf2; box-shadow: inset 0 0 0 1.5px rgb(92 3 21 / 0.18); font-weight: 500; text-overflow: ellipsis; }
+.save { position: sticky; bottom: calc(var(--bar) + 12px); z-index: 5; justify-self: start; }
+.save :global(.btn) { box-shadow: 0 14px 30px -10px rgb(60 0 12 / 0.7); }
+.end { display: grid; justify-items: start; gap: 16px; margin-top: 50px; padding-top: 24px; border-top: 1px solid rgb(92 3 21 / 0.13); max-width: 760px; }
+@media (min-width: 960px) { .save { bottom: 24px; } }

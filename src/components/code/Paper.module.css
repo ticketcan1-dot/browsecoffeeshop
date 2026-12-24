@@ -1,0 +1,16 @@
+.shadow { filter: drop-shadow(0 22px 30px rgb(20 0 5 / 0.45)) drop-shadow(0 2px 3px rgb(20 0 5 / 0.35)); }
+.paper {
+    --tooth: 5px;
+    --step: 17px;
+    padding: 26px 26px 24px;
+    color: var(--encre);
+    background: #f4e9d8;
+    /* Half circles punched along both sides, never cut in the middle at the bottom */
+    -webkit-mask:
+        radial-gradient(circle var(--tooth) at 0 50%, #0000 96%, #000) 0 0 / 51% var(--step) no-repeat round,
+        radial-gradient(circle var(--tooth) at 100% 50%, #0000 96%, #000) 100% 0 / 51% var(--step) no-repeat round;
+    mask:
+        radial-gradient(circle var(--tooth) at 0 50%, #0000 96%, #000) 0 0 / 51% var(--step) no-repeat round,
+        radial-gradient(circle var(--tooth) at 100% 50%, #0000 96%, #000) 100% 0 / 51% var(--step) no-repeat round;
+}
+.tear { height: 0; margin: 22px -10px; border-top: 2px dashed rgb(92 3 21 / 0.28); }

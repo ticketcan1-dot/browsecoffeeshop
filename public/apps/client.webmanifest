@@ -1,0 +1,29 @@
+{
+  "lang": "fr",
+  "display": "standalone",
+  "background_color": "#3a010d",
+  "theme_color": "#5c0315",
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "name": "BROWSE",
+  "short_name": "BROWSE",
+  "description": "Coffee, Brunch All-Day & Sweets",
+  "start_url": "/",
+  "scope": "/"
+}

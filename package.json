@@ -1,0 +1,30 @@
+{
+  "name": "browse",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "film": "node scripts/film.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "framer-motion": "^12.34.3",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.575.0",
+    "mongoose": "^9.2.2",
+    "next": "16.1.6",
+    "next-auth": "^5.0.0-beta.30",
+    "qrcode-generator": "^2.0.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "sharp": "^0.34.5",
+    "three": "^0.183.1"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6"
+  }
+}

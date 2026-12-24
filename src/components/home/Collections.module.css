@@ -1,0 +1,64 @@
+.section {
+    padding: 88px 0 104px;
+    color: var(--creme);
+    background: linear-gradient(var(--cacao), var(--bordeaux-nuit) 46%, var(--bordeaux));
+    overflow: clip;
+}
+.title { padding: 0 var(--gutter); }
+.track {
+    display: flex;
+    gap: 14px;
+    margin-top: 34px;
+    padding: 0 calc((100% - var(--card)) / 2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    perspective: 1100px;
+    --card: 76vw;
+}
+.track::-webkit-scrollbar { display: none; }
+.item {
+    --x: 0;
+    flex: 0 0 var(--card);
+    scroll-snap-align: center;
+    transform: rotateY(calc(var(--x) * -26deg)) translateZ(calc(max(var(--x), var(--x) * -1) * -70px));
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+.card { position: relative; display: block; -webkit-tap-highlight-color: transparent; }
+.photo {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5.4;
+    overflow: hidden;
+    border-radius: var(--leaf-l);
+}
+.photo::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(transparent, rgb(30 0 6 / 0.86));
+}
+/* The photo slides a little inside its frame: depth without any 3D model */
+.image { scale: 1.16; transform: translateX(calc(var(--x) * 6%)); }
+.text {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 22px;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+    transform: translateZ(46px);
+}
+.count { flex: none; padding-bottom: 4px; font-weight: 600; }
+
+@media (min-width: 900px) {
+    .section { padding: 130px 0 150px; }
+    .track { --card: min(29vw, 480px); gap: 22px; margin-top: 54px; padding: 0 var(--gutter); perspective: 1800px; }
+    .item { transform: rotateY(calc(var(--x) * -9deg)); }
+    .image { transition: scale 0.9s var(--ease); }
+    .card:hover .image { scale: 1.22; }
+}
+@media (prefers-reduced-motion: reduce) { .item, .image, .text { transform: none; } }
