@@ -30,7 +30,7 @@ export const GET = handler(async (request, { params }) => {
 
 // The waiter validates: the cart becomes an order, in the same place as the "restaurant" project's.
 export const POST = handler(async (request, { params }) => {
-    const { user, restaurant, restaurantId } = await requireStaff();
+    const { user, restaurant, restaurantId, waiter } = await requireStaff();
     const body = await request.json();
     const ticket = await find(restaurantId, params);
     if (ticket.status === 'ordered') throw alreadyDone(ticket);
@@ -68,6 +68,7 @@ export const POST = handler(async (request, { params }) => {
             customerInfo: { name: String(body.customerName || '').trim().slice(0, 80), address: tableNumber ? `TABLE ${tableNumber}` : TAKEAWAY },
             code: ticket.code,
             servedBy: user.name,
+            staff: waiter?._id,
             note: String(body.note || '').trim().slice(0, 200) || undefined,
         });
         return ok({ _id: order._id, code: ticket.code, tableNumber, total, currency: restaurant.currency }, 201);

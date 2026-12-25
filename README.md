@@ -43,6 +43,7 @@ Si le café existe déjà dans `restaurant`, il suffit de mettre son nom court d
 | Serveur | il choisit son nom et tape son code à 6 chiffres, ou scanne son QR code | jusqu'à ce qu'il se déconnecte (60 jours au plus) |
 | Responsable | e-mail et mot de passe, ou son propre code créé dans **Réglages** (QR code et code-barres) | 18 heures |
 
+- Un serveur ne voit que les commandes qu'il a validées. Le responsable les voit toutes.
 - Les codes sont dans **Salle**, on peut les revoir et les imprimer. « Changer le code » annule l'ancien et déconnecte ses téléphones.
 - Après 5 mauvais codes, le nom est bloqué 5 minutes, puis de plus en plus longtemps. Le QR code continue de marcher.
 - Les codes sont calculés à partir de `AUTH_SECRET` : ils ne sont pas dans la base, et ils changent tous si cette variable change.

@@ -24,6 +24,7 @@ const OrderSchema = new mongoose.Schema({
     // Site BROWSE
     code: String, // the short code the customer showed
     servedBy: String,
+    staff: { type: mongoose.Schema.Types.ObjectId, ref: 'StaffMember' }, // the waiter who validated it, none for a manager
     note: { type: String, maxlength: 200 },
 }, { timestamps: true });
 

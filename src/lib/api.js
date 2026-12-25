@@ -87,8 +87,15 @@ export async function requireStaff() {
     if (!member?.isActive || member.sessionVersion !== user.sessionVersion || !restaurant || !member.restaurant.equals(restaurant._id)) {
         throw new HttpError(401, 'Votre accès a changé. Demandez votre code au responsable.');
     }
-    return { user: { id: member._id.toString(), name: member.name }, restaurant, restaurantId: restaurant._id };
+    return { user: { id: member._id.toString(), name: member.name }, restaurant, restaurantId: restaurant._id, waiter: member };
 }
+
+/** The orders this person may see and change: a waiter's own ones, all of them for a manager. */
+export const ordersOf = ({ restaurantId, waiter }) => ({
+    restaurant: restaurantId,
+    // Orders older than the `staff` field only hold the waiter's name
+    ...(waiter && { $or: [{ staff: waiter._id }, { staff: null, servedBy: waiter.name }] }),
+});
 
 /** The café as customers see it: approved, with a live subscription. */
 export async function publicRestaurant() {
