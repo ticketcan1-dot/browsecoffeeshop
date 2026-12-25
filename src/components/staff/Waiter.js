@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { signOut } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check as Tick, ScanLine, UtensilsCrossed } from 'lucide-react';
 import { api } from '@/lib/client';
@@ -13,6 +12,7 @@ import Title from '@/components/brand/Title';
 import Check from './Check';
 import OrderCard from './OrderCard';
 import Scanner from './Scanner';
+import Who from './Who';
 import styles from './Waiter.module.css';
 
 /** The waiter's phone: scan a cart, choose the table, follow the orders. */
@@ -52,10 +52,10 @@ export default function Waiter({ name, tables, code: firstCode, manager }) {
     // The code was scanned with the phone's own camera app
     useEffect(() => {
         if (!firstCode) return;
-        window.history.replaceState(null, '', '/serveur');
+        window.history.replaceState(null, '', manager ? '/serveur?gerant=1' : '/serveur');
         // eslint-disable-next-line react-hooks/set-state-in-effect
         open(firstCode, true);
-    }, [firstCode, open]);
+    }, [firstCode, manager, open]);
 
     useEffect(() => {
         if (!done) return;
@@ -74,7 +74,7 @@ export default function Waiter({ name, tables, code: firstCode, manager }) {
         <main className={styles.waiter} data-tab={tab}>
             <header className={styles.top}>
                 <Logo className={styles.logo} />
-                <p>{name}</p>
+                <Who name={name} leaveTo="/serveur" />
             </header>
 
             {tab === 'scan' ? (
@@ -113,9 +113,7 @@ export default function Waiter({ name, tables, code: firstCode, manager }) {
                             <div className={styles.list}>{past.map((o) => <OrderCard key={o._id} order={o} currency={currency} onStatus={setStatus} />)}</div>
                         </details>
                     )}
-                    <p className={styles.leave}>
-                        {manager ? <a href="/admin">Ouvrir l’espace responsable</a> : <button type="button" onClick={() => signOut({ redirectTo: '/serveur' })}>Déconnecter ce téléphone</button>}
-                    </p>
+                    {manager && <p className={styles.leave}><a href="/admin">Ouvrir l’espace responsable</a></p>}
                 </div>
             )}
 

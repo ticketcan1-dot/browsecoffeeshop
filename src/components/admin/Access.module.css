@@ -1,0 +1,14 @@
+.mine { display: grid; justify-items: start; gap: 6px; max-width: 760px; margin-top: 44px; }
+.mine h2 { font: 700 1.5rem/1.2 var(--display); color: var(--bordeaux); }
+.mine > p { margin-bottom: 14px; color: var(--encre-douce); text-wrap: pretty; }
+
+.access { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.access > p:first-child { font-size: 1.125rem; text-wrap: pretty; }
+.qr { width: min(290px, 74vw); padding: 14px; border-radius: var(--leaf-l); background: #fff; color: var(--bordeaux-nuit); }
+.pin { display: grid; gap: 8px; }
+.pin span { font-weight: 600; color: var(--encre-douce); }
+.pin strong { font: 700 2.5rem/1 var(--display); letter-spacing: 0.12em; color: var(--bordeaux); font-variant-numeric: tabular-nums; }
+/* White on each side: readers need a quiet zone */
+.barcode { width: 100%; max-width: 440px; padding: 14px 22px; border-radius: var(--leaf-s); background: #fff; color: #000; }
+.barcode svg { width: 100%; height: 74px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

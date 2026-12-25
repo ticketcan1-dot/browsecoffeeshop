@@ -4,15 +4,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Armchair, CupSoda, LayoutGrid, LogOut, ReceiptText, ScanLine, SlidersHorizontal } from 'lucide-react';
+import { Armchair, ChartColumn, CupSoda, LayoutGrid, LogOut, ReceiptText, ScanLine, SlidersHorizontal } from 'lucide-react';
 import { api } from '@/lib/client';
 import Logo from '@/components/brand/Logo';
+import Who from '@/components/staff/Who';
 import styles from './Shell.module.css';
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
 
 const LINKS = [
+    ['/admin/tableau-de-bord', 'Tableau de bord', ChartColumn, 'Bilan'],
     ['/admin', 'Commandes', ReceiptText],
     ['/admin/produits', 'Produits', CupSoda],
     ['/admin/collections', 'Collections', LayoutGrid],
@@ -51,16 +53,20 @@ export default function Shell({ name, cafe, currency, access, children }) {
             <div className={styles.shell}>
                 <aside className={styles.side}>
                     <Link href="/" className={styles.logo} aria-label="Voir le site"><Logo /></Link>
+                    <div className={styles.phone}>
+                        <Who name={name} leaveTo="/admin/login" />
+                        <Link href="/admin/reglages" aria-label="Réglages" aria-current={pathname === '/admin/reglages' ? 'page' : undefined}><SlidersHorizontal size={21} /></Link>
+                    </div>
                     <nav className={styles.nav} aria-label="Espace responsable">
-                        {LINKS.map(([href, label, Icon]) => (
-                            <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}><Icon size={21} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span></Link>
+                        {LINKS.map(([href, label, Icon, short]) => (
+                            <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}><Icon size={21} strokeWidth={1.9} aria-hidden="true" /><span>{short ? <><span className={styles.long}>{label}</span><span className={styles.short}>{short}</span></> : label}</span></Link>
                         ))}
                     </nav>
                     <div className={styles.account}>
-                        <a href="/serveur"><ScanLine size={19} aria-hidden="true" /> Scanner un panier</a>
+                        <p><strong>{name}</strong>{cafe}</p>
+                        <a href="/serveur?gerant=1"><ScanLine size={19} aria-hidden="true" /> Scanner un panier</a>
                         <button type="button" onClick={() => signOut({ redirectTo: '/admin/login' })}><LogOut size={19} aria-hidden="true" /> Se déconnecter</button>
-                        <p>{name}<br />{cafe}</p>
-                    </div>
+                                            </div>
                 </aside>
                 <main className={styles.main}>
                     {!access.canEdit && (

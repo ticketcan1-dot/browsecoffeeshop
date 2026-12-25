@@ -7,8 +7,8 @@ Il utilise **la même base de données que le projet `restaurant`** : mêmes com
 | --- | --- |
 | `/` et `/carte` | les clients |
 | `/panier` | le client montre son code, puis suit sa commande |
-| `/serveur` | le serveur scanne le code et valide |
-| `/admin` | le responsable : commandes, produits, collections, salle, réglages |
+| `/serveur` | le serveur se connecte, scanne le code et valide |
+| `/admin` | le responsable : tableau de bord, commandes, produits, collections, salle, réglages |
 
 ## Mettre en ligne (Vercel)
 
@@ -32,9 +32,20 @@ Sans base de données, le site s'ouvre quand même avec la carte d'exemple. C'es
 1. Aller sur `/admin` et se connecter avec `ADMIN_EMAIL` et `ADMIN_PASSWORD`.
 2. Créer le café et le compte de son gérant.
 3. Dans **Produits**, ajouter un produit ou choisir « Utiliser la carte d'exemple ». Les noms, descriptions et prix de cet exemple sont inventés : tout se modifie. Les photos sont en format vertical 4:5, par exemple 1200 × 1500 pixels : la carte les affiche en entier.
-4. Dans **Salle**, ajouter les tables, imprimer leurs QR codes, puis créer un accès pour chaque serveur (un code à scanner une seule fois avec son téléphone).
+4. Dans **Salle**, ajouter les tables, imprimer leurs QR codes, puis ajouter chaque serveur et lui donner son code ou sa carte.
 
 Si le café existe déjà dans `restaurant`, il suffit de mettre son nom court dans `RESTAURANT_SLUG` : sa carte apparaît tout de suite.
+
+## Se connecter
+
+| Qui | Comment | Durée |
+| --- | --- | --- |
+| Serveur | il choisit son nom et tape son code à 6 chiffres, ou scanne son QR code | jusqu'à ce qu'il se déconnecte (60 jours au plus) |
+| Responsable | e-mail et mot de passe, ou son propre code créé dans **Réglages** (QR code et code-barres) | 18 heures |
+
+- Les codes sont dans **Salle**, on peut les revoir et les imprimer. « Changer le code » annule l'ancien et déconnecte ses téléphones.
+- Après 5 mauvais codes, le nom est bloqué 5 minutes, puis de plus en plus longtemps. Le QR code continue de marcher.
+- Les codes sont calculés à partir de `AUTH_SECRET` : ils ne sont pas dans la base, et ils changent tous si cette variable change.
 
 ## Le parcours d'une commande
 

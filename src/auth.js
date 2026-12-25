@@ -5,9 +5,18 @@ import bcrypt from 'bcryptjs';
 class SignInError extends CredentialsSignin {
     constructor(code) {
         super();
-        this.code = code; // "pending" | "rejected" | "suspended" | "access"
+        this.code = code; // "pending" | "rejected" | "suspended" | "access" | "locked" | "staff"
     }
 }
+
+/** Sign-in helpers return the user, or the name of what went wrong. */
+const found = (result) => {
+    if (typeof result === 'string') throw new SignInError(result);
+    return result;
+};
+
+// A waiter's phone stays connected; the manager's space asks who is there again every day.
+const MANAGER_SESSION = 18 * 60 * 60 * 1000;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
     trustHost: true,
@@ -35,24 +44,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 return { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
             },
         }),
-        // Waiters: a one-time code given by the manager connects their phone
+        // Waiters: their name, then the six digits given by the manager
         Credentials({
             id: 'staff',
-            credentials: { code: {} },
-            async authorize(credentials) {
-                const { default: dbConnect } = await import('@/lib/db');
-                const { default: StaffMember } = await import('@/models/StaffMember');
-                const { keyedHash, readCode } = await import('@/lib/codes');
-                const code = readCode(credentials?.code);
-                if (code.length !== 8) throw new SignInError('access');
-                await dbConnect();
-                const member = await StaffMember.findOneAndUpdate(
-                    { accessHash: keyedHash(code), accessExpiresAt: { $gt: new Date() }, isActive: true },
-                    { $unset: { accessHash: 1, accessExpiresAt: 1 }, $set: { lastSeenAt: new Date() } },
-                    { returnDocument: 'after' },
-                );
-                if (!member) throw new SignInError('access');
-                return { id: member._id.toString(), name: member.name, role: 'staff', sessionVersion: member.sessionVersion };
+            credentials: { member: {}, pin: {} },
+            async authorize({ member, pin }) {
+                const { withPin } = await import('@/lib/sign-in');
+                return found(await withPin(member, pin));
+            },
+        }),
+        // Waiters and managers: the QR code or the barcode of their card
+        Credentials({
+            id: 'badge',
+            credentials: { code: {}, space: {} },
+            async authorize({ code, space }) {
+                const { withBadge } = await import('@/lib/sign-in');
+                return found(await withBadge(code, space));
             },
         }),
     ],
@@ -63,11 +70,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             if (user) {
                 token.role = user.role;
                 token.sessionVersion = user.sessionVersion;
+                token.badge = user.badge;
+                token.until = user.role === 'staff' ? undefined : Date.now() + MANAGER_SESSION;
             }
+            if (token.role !== 'staff' && !(token.until > Date.now())) return null;
             return token;
         },
         session({ session, token }) {
-            session.user = { ...session.user, id: token.sub, role: token.role, sessionVersion: token.sessionVersion };
+            session.user = { ...session.user, id: token.sub, role: token.role, sessionVersion: token.sessionVersion, badge: token.badge };
             return session;
         },
     },

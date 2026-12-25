@@ -13,9 +13,4 @@
 .tables li { position: relative; display: grid; place-items: center; min-height: 68px; padding: 6px 10px; border-radius: 3px 20px 3px 20px; background: #fffaf2; box-shadow: inset 0 0 0 1.5px rgb(92 3 21 / 0.16); font: 700 1.375rem/1.1 var(--display); color: var(--bordeaux); text-align: center; overflow-wrap: anywhere; }
 .tables button { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 32px; color: var(--encre-douce); opacity: 0.7; }
 
-.access { display: grid; justify-items: center; gap: 22px; text-align: center; }
-.access p:first-child { font-size: 1.125rem; text-wrap: pretty; }
-.qr { width: min(300px, 74vw); padding: 14px; border-radius: var(--leaf-l); background: #fff; color: var(--bordeaux-nuit); }
-.code { font: 700 2.125rem/1 var(--display); letter-spacing: 0.1em; color: var(--bordeaux); }
-
 @media (min-width: 1100px) { .columns { grid-template-columns: 1fr 1fr; gap: 70px; } }

@@ -1,18 +1,17 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { signIn, signOut } from 'next-auth/react';
+import { signOut } from 'next-auth/react';
+import { QrCode } from 'lucide-react';
+import { signInWithBadge, tryToSignIn } from '@/lib/badge-sign-in';
+import { readBadge } from '@/lib/code-text';
+import { useWedge } from '@/lib/use-wedge';
 import { api } from '@/lib/client';
 import Logo from '@/components/brand/Logo';
 import Title from '@/components/brand/Title';
+import BadgeScanner from '@/components/staff/BadgeScanner';
 import door from '@/components/staff/Door.module.css';
 import styles from './Gate.module.css';
-
-const REASONS = {
-    pending: 'Votre compte est en cours de validation.',
-    rejected: 'Votre demande de compte a été refusée.',
-    suspended: 'Votre compte est suspendu. Contactez l’administrateur.',
-};
 
 const Frame = ({ first, second, children }) => (
     <main className={door.door}>
@@ -22,28 +21,39 @@ const Frame = ({ first, second, children }) => (
     </main>
 );
 
-export function Login({ next, email = '' }) {
+export function Login({ next, email = '', message = null }) {
     const [busy, setBusy] = useState(false);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState(message);
+    const [camera, setCamera] = useState(false);
     const submit = async (event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         setBusy(true);
         setError(null);
-        const result = await signIn('credentials', { email: form.get('email'), password: form.get('password'), redirect: false }).catch(() => null);
-        if (result?.ok && !result.error) return window.location.replace(next);
+        const problem = await tryToSignIn('credentials', { email: form.get('email'), password: form.get('password') }, 'E-mail ou mot de passe incorrect.');
+        if (!problem) return window.location.replace(next);
         setBusy(false);
-        setError(!result ? 'Pas de connexion. Réessayez.' : REASONS[result.code] || 'E-mail ou mot de passe incorrect.');
+        setError(problem);
     };
+    const withCard = async (code) => {
+        const problem = await signInWithBadge(code, 'manager');
+        if (!problem) window.location.replace(next);
+        return problem;
+    };
+    useWedge(async (code) => setError(await withCard(code)), readBadge);
     return (
         <Frame first="Espace" second="responsable">
             <form className={`${door.form} ${styles.form}`} onSubmit={submit}>
                 <label><span>E-mail</span><input name="email" type="email" required autoComplete="username" defaultValue={email} /></label>
                 <label><span>Mot de passe</span><input name="password" type="password" required autoComplete="current-password" /></label>
                 {error && <p className={door.error} role="alert">{error}</p>}
-                <button className="btn btn--creme" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+                <div className={door.row}>
+                    <button className="btn btn--creme" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</button>
+                    <button type="button" className="btn btn--ligne" onClick={() => setCamera(true)}><QrCode size={21} aria-hidden="true" /> Scanner mon code</button>
+                </div>
             </form>
             <a className={door.manager} href="/serveur">Espace serveur</a>
+            {camera && <BadgeScanner onCode={withCard} onClose={() => setCamera(false)} />}
         </Frame>
     );
 }

@@ -15,10 +15,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
     padding: calc(16px + env(safe-area-inset-top)) 20px 14px;
     font-weight: 600;
 }
-.logo { width: 104px; }
+.logo { flex: none; width: 104px; }
 .waiter[data-tab='orders'] .top { position: static; color: var(--bordeaux); }
 
 .manual { position: absolute; z-index: 3; left: 20px; right: 20px; bottom: calc(var(--tabs) + 18px); display: grid; gap: 14px; max-width: 420px; margin-inline: auto; }
@@ -42,7 +43,7 @@
 
 .orders { max-width: 760px; margin-inline: auto; padding: 12px 18px calc(var(--tabs) + 30px); }
 .orders h1 { color: var(--bordeaux); }
-.list { display: grid; gap: 14px; margin-top: 24px; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 24px; }
 .error { margin-top: 16px; color: var(--alerte); font-weight: 600; }
 .past { margin-top: 34px; }
 .past summary { padding: 12px 0; font-weight: 650; cursor: pointer; }

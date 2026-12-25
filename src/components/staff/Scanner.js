@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Flashlight, FlashlightOff } from 'lucide-react';
-import { looksLikeCode, readCode } from '@/lib/code-text';
+import { readCart } from '@/lib/code-text';
 import styles from './Scanner.module.css';
 
 // Part of the picture that is read, and at which size. Small pictures are read six times faster, and
@@ -36,21 +36,22 @@ async function makeReader() {
 }
 
 const PROBLEMS = {
-    NotAllowedError: 'La caméra est bloquée. Autorisez-la dans les réglages du navigateur, ou tapez le code.',
-    NotFoundError: 'Pas de caméra sur cet appareil. Tapez le code du client.',
+    NotAllowedError: 'La caméra est bloquée. Autorisez-la dans les réglages du navigateur.',
+    NotFoundError: 'Pas de caméra sur cet appareil.',
     NotReadableError: 'La caméra est déjà utilisée par une autre application.',
 };
+const CART = { aim: 'Visez le code du client', wrong: 'Ce n’est pas un code de panier BROWSE.', otherwise: 'Tapez le code du client.' };
 
-export default function Scanner({ onCode, paused }) {
+export default function Scanner({ onCode, paused, read = readCart, texts = CART }) {
     const video = useRef(null);
     const track = useRef(null);
-    const state = useRef({ paused, onCode });
+    const state = useRef({ paused, onCode, read, texts });
     const [problem, setProblem] = useState(null);
     const [live, setLive] = useState(false);
     const [torch, setTorch] = useState(null); // null: this phone has none
     const [hint, setHint] = useState(null);
     const [attempt, setAttempt] = useState(0);
-    useEffect(() => { state.current = { paused, onCode }; });
+    useEffect(() => { state.current = { paused, onCode, read, texts }; });
 
     useEffect(() => {
         let closed = false, stream, timer;
@@ -58,7 +59,7 @@ export default function Scanner({ onCode, paused }) {
 
         const start = async () => {
             if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: 'NotFoundError' });
-            const [camera, read] = await Promise.all([
+            const [camera, look] = await Promise.all([
                 navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } } }),
                 makeReader(),
             ]);
@@ -70,23 +71,23 @@ export default function Scanner({ onCode, paused }) {
             await el.play().catch(() => {});
             setLive(true);
 
-            const look = async () => {
+            const next = async () => {
                 if (closed) return;
                 if (!state.current.paused && !document.hidden && el.readyState >= 2) {
-                    const texts = await read(el).catch(() => []);
+                    const found = await look(el).catch(() => []);
                     if (closed) return;
-                    const code = texts.map(readCode).find(looksLikeCode);
+                    const code = found.map((text) => state.current.read(text)).find(Boolean);
                     if (code) {
                         navigator.vibrate?.(35);
                         setHint(null);
                         state.current.onCode(code);
-                    } else if (texts.length) setHint('Ce n’est pas un code de panier BROWSE.');
+                    } else if (found.length) setHint(state.current.texts.wrong);
                 }
-                timer = setTimeout(look, 70);
+                timer = setTimeout(next, 70);
             };
-            look();
+            next();
         };
-        start().catch((e) => { if (!closed) setProblem(PROBLEMS[e.name] || 'La caméra ne démarre pas. Tapez le code du client.'); });
+        start().catch((e) => { if (!closed) setProblem(`${PROBLEMS[e.name] || 'La caméra ne démarre pas.'} ${state.current.texts.otherwise}`); });
 
         return () => {
             closed = true;
@@ -112,7 +113,7 @@ export default function Scanner({ onCode, paused }) {
             ) : (
                 <>
                     <div className={styles.frame} data-paused={paused || undefined}><span className={styles.beam} /></div>
-                    <p className={styles.hint} role="status">{hint || 'Visez le code du client'}</p>
+                    <p className={styles.hint} role="status">{hint || texts.aim}</p>
                 </>
             )}
             {torch !== null && !problem && (

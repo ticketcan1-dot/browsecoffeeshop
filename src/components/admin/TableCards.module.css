@@ -29,3 +29,8 @@
     .page { background: none; }
     .sheet { grid-template-columns: repeat(2, 90mm); padding: 0; gap: 5mm; }
 }
+/* Sign-in card of the manager: the barcode needs its full width and white on each side */
+.barcode { width: 74mm; padding: 2mm 5mm; border-radius: 1mm 5mm 1mm 5mm; background: #fff; color: #000; }
+.barcode svg { width: 100%; height: 11mm; }
+.card:has(.barcode) .qr { width: 50mm; }
+.card:has(.barcode) .logo { width: 38mm; }

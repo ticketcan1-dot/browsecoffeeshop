@@ -23,6 +23,7 @@ export function useOrders({ onNew } = {}) {
             setError(null);
             if (fresh.length) notify.current?.(fresh);
         } catch (e) {
+            if (e.status === 401) return window.location.reload(); // signed out: back to the sign-in screen
             setError(e.message);
         }
     }, []);

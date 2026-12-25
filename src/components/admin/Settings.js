@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { signOut } from 'next-auth/react';
 import { FRAMES, SCENES, filmImage } from '@/content/film';
 import { useData } from '@/lib/use-data';
+import ManagerCard from './ManagerCard';
 import { useAdmin } from './Shell';
 import { Field, Loading, Page, Toggle } from './ui';
 import form from './ProductForm.module.css';
@@ -48,6 +49,8 @@ export default function Settings() {
                 </div>
                 <Toggle checked={cafe.acceptsOrders} disabled={!canEdit || busy} label="Commandes ouvertes" onChange={(acceptsOrders) => send({ acceptsOrders }, acceptsOrders ? 'Commandes ouvertes.' : 'Commandes fermées.')} />
             </div>
+
+            <ManagerCard />
 
             <form className={styles.form} onSubmit={(e) => { e.preventDefault(); send(data, 'Réglages enregistrés.'); }}>
                 <section>

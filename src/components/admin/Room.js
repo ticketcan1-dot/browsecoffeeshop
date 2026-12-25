@@ -1,30 +1,34 @@
 'use client';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Copy, Plus, Printer, X } from 'lucide-react';
+import { Copy, Plus, Printer, QrCode as Icon, X } from 'lucide-react';
 import { useData } from '@/lib/use-data';
-import { useNow } from '@/lib/use-now';
 import { QrCode } from '@/components/code/Codes';
 import { useAdmin } from './Shell';
 import { Field, Loading, Page, Panel, Sure } from './ui';
+import card from './Access.module.css';
 import styles from './Room.module.css';
 
 export default function Room() {
     const { save, notify, canEdit } = useAdmin();
     const team = useData('/api/admin/staff');
     const tables = useData('/api/admin/tables');
-    const now = useNow();
     const [name, setName] = useState('');
     const [table, setTable] = useState('');
-    const [access, setAccess] = useState(null); // { name, code, link }
+    const [access, setAccess] = useState(null); // { _id, name, pin, link }
     if (!team.data || !tables.data) return <Loading error={team.error || tables.error} retry={() => { team.load(); tables.load(); }} />;
 
-    const state = (m) => (!m.isActive ? 'Accès retiré'
-        : new Date(m.accessExpiresAt || 0).getTime() > now ? 'Code d’accès en attente'
-            : m.lastSeenAt ? 'Téléphone connecté' : 'Pas encore connecté');
-
-    const give = async (member) => {
-        const made = await save(`/api/admin/staff/${member._id}`, { method: 'POST' });
+    const state = (m) => {
+        if (!m.isActive) return 'Accès retiré';
+        if (!m.lastSeenAt) return 'Pas encore connecté';
+        return `Dernière connexion le ${new Date(m.lastSeenAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+    };
+    const show = async (member) => {
+        const found = await save(`/api/admin/staff/${member._id}`);
+        if (found) setAccess(found);
+    };
+    const renew = async (member, message) => {
+        const made = await save(`/api/admin/staff/${member._id}`, { method: 'POST' }, message);
         if (made) { setAccess(made); team.load(); }
     };
     const addMember = async (event) => {
@@ -33,7 +37,7 @@ export default function Room() {
         if (!made) return;
         setName('');
         team.set((l) => [...l, made]);
-        give(made);
+        show(made);
     };
     const addTable = async (event) => {
         event.preventDefault();
@@ -48,13 +52,15 @@ export default function Room() {
             <div className={styles.columns}>
                 <section>
                     <h2>L’équipe</h2>
-                    <p className={styles.about}>Chaque serveur connecte son téléphone une seule fois, puis scanne les paniers des clients.</p>
+                    <p className={styles.about}>Donnez à chaque serveur son code ou son QR code : il se connecte avec, puis scanne les paniers des clients.</p>
                     <ul className={styles.team}>
                         {team.data.map((m) => (
                             <li key={m._id}>
                                 <p><strong>{m.name}</strong><span>{state(m)}</span></p>
-                                <button type="button" className="btn btn--ligne" disabled={!canEdit} onClick={() => give(m)}>{m.isActive && m.lastSeenAt ? 'Autre téléphone' : 'Donner l’accès'}</button>
-                                {m.isActive && (m.lastSeenAt || m.accessExpiresAt)
+                                {m.isActive
+                                    ? <button type="button" className="btn btn--ligne" onClick={() => show(m)}><Icon size={18} aria-hidden="true" /> Son code</button>
+                                    : <button type="button" className="btn btn--ligne" disabled={!canEdit} onClick={() => renew(m)}>Redonner l’accès</button>}
+                                {m.isActive
                                     ? <Sure key="off" label="Retirer" question="Déconnecter ?" disabled={!canEdit} onConfirm={async () => { const saved = await save(`/api/admin/staff/${m._id}`, { method: 'PATCH', body: {} }, `${m.name} n’a plus accès.`); if (saved) team.load(); }} />
                                     : <Sure key="delete" label="Supprimer" question="Supprimer ?" disabled={!canEdit} onConfirm={async () => { if (await save(`/api/admin/staff/${m._id}`, { method: 'DELETE' }, `${m.name} est supprimé de l’équipe.`)) team.set((l) => l.filter((x) => x._id !== m._id)); }} />}
                             </li>
@@ -64,6 +70,7 @@ export default function Room() {
                         <Field label="Ajouter quelqu’un"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Prénom" required maxLength={40} autoComplete="off" /></Field>
                         <button className="btn" disabled={!canEdit}><Plus size={20} aria-hidden="true" /> Ajouter</button>
                     </form>
+                    {team.data.some((m) => m.isActive) && <a className="btn btn--ligne" href="/admin/imprimer?carte=equipe"><Printer size={20} aria-hidden="true" /> Imprimer les cartes de l’équipe</a>}
                 </section>
 
                 <section>
@@ -84,12 +91,16 @@ export default function Room() {
 
             <AnimatePresence>
                 {access && (
-                    <Panel title={`L’accès de ${access.name}`} onClose={() => { setAccess(null); team.load(); }}>
-                        <div className={styles.access}>
-                            <p>Avec son téléphone, {access.name} scanne ce code puis appuie sur « Connecter ce téléphone ». Il marche une seule fois, pendant 24 heures.</p>
-                            <QrCode text={access.link} className={styles.qr} title={`Code d’accès de ${access.name}`} />
-                            <p className={styles.code}>{access.code.slice(0, 4)} {access.code.slice(4)}</p>
-                            <button type="button" className="btn btn--ligne" onClick={() => navigator.clipboard.writeText(access.link).then(() => notify('Lien copié, envoyez-le-lui.'), () => notify('La copie est bloquée par le navigateur.', 'error'))}><Copy size={19} aria-hidden="true" /> Copier le lien</button>
+                    <Panel title={`Le code de ${access.name}`} onClose={() => setAccess(null)}>
+                        <div className={card.access}>
+                            <p>{access.name} scanne ce QR code avec son téléphone, ou choisit son nom sur la page « Espace serveur » et tape son code.</p>
+                            <QrCode text={access.link} className={card.qr} title={`QR code de ${access.name}`} />
+                            <p className={card.pin}><span>Code à 6 chiffres</span><strong>{access.pin.slice(0, 3)} {access.pin.slice(3)}</strong></p>
+                            <div className={card.actions}>
+                                <a className="btn" href={`/admin/imprimer?carte=${access._id}`}><Printer size={20} aria-hidden="true" /> Imprimer sa carte</a>
+                                <button type="button" className="btn btn--ligne" onClick={() => navigator.clipboard.writeText(access.link).then(() => notify('Lien copié, envoyez-le-lui.'), () => notify('La copie est bloquée par le navigateur.', 'error'))}><Copy size={19} aria-hidden="true" /> Copier le lien</button>
+                                <Sure key={access.pin} label="Changer le code" question="Déconnecter et changer ?" disabled={!canEdit} onConfirm={() => renew(access, 'Nouveau code créé, l’ancien ne marche plus.')} />
+                            </div>
                         </div>
                     </Panel>
                 )}

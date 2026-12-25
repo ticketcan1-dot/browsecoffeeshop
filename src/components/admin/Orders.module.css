@@ -9,7 +9,7 @@
 .pick button[aria-selected='true'] { background: var(--bordeaux); color: var(--creme); box-shadow: none; }
 .pick b, .board h2 b { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: 0.75; }
 
-.board section { display: none; gap: 14px; }
+.board section { display: none; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .board section[data-shown] { display: grid; }
 .none { padding: 30px 0; color: var(--encre-douce); }
 

@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { looksLikeCode, readCode } from '@/lib/code-text';
+import { readCart } from '@/lib/code-text';
 
 /**
  * Shop barcode readers type the code very fast, like a keyboard, then press Enter.
  * They often expect a US keyboard: the physical keys are read too, so that an AZERTY computer works.
  */
-export function useWedge(onCode) {
-    const callback = useRef(onCode);
-    useEffect(() => { callback.current = onCode; });
+export function useWedge(onCode, read = readCart) {
+    const callback = useRef({ onCode, read });
+    useEffect(() => { callback.current = { onCode, read }; });
     useEffect(() => {
         let typed = '', keys = '', last = 0;
         const down = (event) => {
@@ -17,11 +17,11 @@ export function useWedge(onCode) {
             if (now - last > 90) typed = keys = '';
             last = now;
             if (event.key === 'Enter') {
-                const code = [readCode(typed), readCode(keys)].find(looksLikeCode);
+                const code = callback.current.read(typed) || callback.current.read(keys, true);
                 typed = keys = '';
                 if (code) {
                     event.preventDefault();
-                    callback.current(code);
+                    callback.current.onCode(code);
                 }
                 return;
             }

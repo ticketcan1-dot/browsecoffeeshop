@@ -9,6 +9,10 @@ const UserSchema = new mongoose.Schema({
     // pending -> approved | rejected ; approved <-> suspended
     status: { type: String, enum: ['pending', 'approved', 'rejected', 'suspended'], default: 'pending' },
     restaurant: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant' },
+
+    // Site BROWSE: the card (QR code, barcode) that opens the manager's space
+    badgeVersion: { type: Number, default: 0 },
+    badgeActive: { type: Boolean, default: false },
 }, { timestamps: true });
 
 export default mongoose.models.User || mongoose.model('User', UserSchema);

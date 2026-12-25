@@ -51,12 +51,18 @@ export async function requireManager({ write = false } = {}) {
     const [restaurant, settings] = await Promise.all([siteRestaurant(), getSettings()]);
     if (!restaurant) throw new HttpError(404, `Le café « ${SITE_SLUG} » n’existe pas encore dans la base.`, 'setup');
 
+    // Signed in with a card that has been changed or switched off since
+    const cardChanged = (active, version) => user.badge && !(active && version === user.badge);
+    const CHANGED = 'Ce code de connexion a été changé. Connectez-vous à nouveau.';
+
     if (user.role === 'superadmin') {
-        return { user: { id: 'superadmin', name: 'Administrateur' }, restaurant, restaurantId: restaurant._id, access: { ...accessFor(restaurant, settings), canEdit: true, maxDishes: null }, superadmin: true };
+        if (cardChanged(restaurant.adminBadgeActive, restaurant.adminBadgeVersion)) throw new HttpError(401, CHANGED);
+        return { user: { id: 'superadmin', name: 'Administrateur' }, restaurant, restaurantId: restaurant._id, access: { ...accessFor(restaurant, settings), canEdit: true, maxDishes: null }, superadmin: true, account: null };
     }
 
     const account = await User.findById(user.id);
     if (!account || account.status !== 'approved') throw new HttpError(403, 'Votre compte n’est pas (ou plus) validé.');
+    if (cardChanged(account.badgeActive, account.badgeVersion)) throw new HttpError(401, CHANGED);
     if (!account.restaurant?.equals(restaurant._id)) throw new HttpError(403, 'Ce compte gère un autre établissement.');
     if (restaurant.status !== 'approved') throw new HttpError(403, 'Établissement non validé.');
     const access = accessFor(restaurant, settings);
@@ -65,7 +71,7 @@ export async function requireManager({ write = false } = {}) {
             ? new HttpError(402, 'Votre compte est en lecture seule.', 'read_only')
             : new HttpError(402, 'Votre abonnement a expiré : la carte ne peut plus être modifiée.', 'subscription_expired');
     }
-    return { user: { id: account._id.toString(), name: account.name }, restaurant, restaurantId: restaurant._id, access, superadmin: false };
+    return { user: { id: account._id.toString(), name: account.name }, restaurant, restaurantId: restaurant._id, access, superadmin: false, account };
 }
 
 export async function requireSuperAdmin() {
@@ -79,7 +85,7 @@ export async function requireStaff() {
     if (user?.role !== 'staff') return requireManager();
     const [member, restaurant] = await Promise.all([StaffMember.findById(user.id), siteRestaurant()]);
     if (!member?.isActive || member.sessionVersion !== user.sessionVersion || !restaurant || !member.restaurant.equals(restaurant._id)) {
-        throw new HttpError(401, 'Votre accès a été retiré. Demandez un nouveau code au responsable.');
+        throw new HttpError(401, 'Votre accès a changé. Demandez votre code au responsable.');
     }
     return { user: { id: member._id.toString(), name: member.name }, restaurant, restaurantId: restaurant._id };
 }

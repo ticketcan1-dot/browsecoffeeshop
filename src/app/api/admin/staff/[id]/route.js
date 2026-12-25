@@ -1,29 +1,36 @@
 import { handler, ok, requireManager, assertId, siteOrigin, HttpError } from '@/lib/api';
-import { keyedHash, randomCode } from '@/lib/codes';
+import { staffBadge, staffLink, staffPin } from '@/lib/badges';
 import StaffMember from '@/models/StaffMember';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 async function member(params, restaurantId, change) {
     const { id } = await params;
     assertId(id);
-    const doc = await StaffMember.findOneAndUpdate({ _id: id, restaurant: restaurantId }, change, { returnDocument: 'after' });
+    const mine = { _id: id, restaurant: restaurantId };
+    const doc = await (change ? StaffMember.findOneAndUpdate(mine, change, { returnDocument: 'after' }) : StaffMember.findOne(mine));
     if (!doc) throw new HttpError(404, 'Personne introuvable.');
     return doc;
 }
 
-// New access: a one-time code valid for 24 hours, shown once as a QR code.
+const card = (doc, request) => ({ _id: doc._id, name: doc.name, pin: staffPin(doc), link: staffLink(siteOrigin(request.headers), staffBadge(doc)) });
+
+// The waiter's code and QR code, as often as needed.
+export const GET = handler(async (request, { params }) => {
+    const { restaurantId } = await requireManager();
+    const doc = await member(params, restaurantId);
+    if (!doc.isActive) throw new HttpError(409, 'Cette personne n’a plus accès.');
+    return ok(card(doc, request));
+});
+
+// New code: the old one stops working and every connected phone is signed out.
 export const POST = handler(async (request, { params }) => {
     const { restaurantId } = await requireManager({ write: true });
-    const code = randomCode(8);
-    const doc = await member(params, restaurantId, { $set: { accessHash: keyedHash(code), accessExpiresAt: new Date(Date.now() + DAY), isActive: true } });
-    return ok({ name: doc.name, code, link: `${siteOrigin(request.headers)}/serveur/acces?c=${code}`, expiresAt: doc.accessExpiresAt });
+    return ok(card(await member(params, restaurantId, { $set: { isActive: true, tries: 0 }, $unset: { lockedUntil: 1, lastSeenAt: 1 }, $inc: { accessVersion: 1, sessionVersion: 1 } }), request));
 });
 
 // Remove access: every connected phone is signed out.
 export const PATCH = handler(async (request, { params }) => {
     const { restaurantId } = await requireManager({ write: true });
-    return ok(await member(params, restaurantId, { $set: { isActive: false }, $unset: { accessHash: 1, accessExpiresAt: 1 }, $inc: { sessionVersion: 1 } }));
+    return ok(await member(params, restaurantId, { $set: { isActive: false }, $inc: { sessionVersion: 1 } }));
 });
 
 export const DELETE = handler(async (request, { params }) => {

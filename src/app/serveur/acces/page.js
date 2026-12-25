@@ -1,8 +1,6 @@
-import { readCode } from '@/lib/code-text';
-import Door from '@/components/staff/Door';
+import Enter from '@/components/staff/Enter';
 
-// Opened from the manager's QR code. The code is used only when the button is pressed,
-// so that link previews in messaging apps cannot consume it.
-export default async function AccessPage({ searchParams }) {
-    return <Door access={readCode((await searchParams).c)} />;
+// Opened from a waiter's QR code: it signs them in, nothing to type.
+export default function AccessPage() {
+    return <Enter space="staff" next="/serveur" back="/serveur" />;
 }

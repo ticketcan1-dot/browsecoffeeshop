@@ -35,6 +35,9 @@ const RestaurantSchema = new mongoose.Schema({
     instagram: { type: String, maxlength: 60 },
     // Product shown on each scene of the home film: { matcha: <dish id>, ... }
     filmDishes: { type: Map, of: mongoose.Schema.Types.ObjectId },
+    // The administrator has no account in the base: their access card is kept here
+    adminBadgeVersion: { type: Number, default: 0 },
+    adminBadgeActive: { type: Boolean, default: false },
 }, { timestamps: true });
 
 export default mongoose.models.Restaurant || mongoose.model('Restaurant', RestaurantSchema);

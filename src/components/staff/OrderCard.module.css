@@ -23,7 +23,7 @@
 .lines small { display: block; color: var(--encre-douce); font-size: 1rem; font-weight: 450; }
 .note { margin-bottom: 14px; padding: 10px 14px; border-radius: var(--leaf-xs); background: rgb(176 111 44 / 0.16); font-weight: 600; overflow-wrap: anywhere; }
 
-.foot { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-top: auto; }
 .foot strong, .foot p { margin-right: auto; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .foot strong { white-space: nowrap; }
 .foot p { font-weight: 600; font-size: 1rem; line-height: 1.25; }
