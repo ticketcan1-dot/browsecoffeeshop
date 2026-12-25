@@ -32,8 +32,7 @@ export default function Site({ menu, children }) {
 
     /** Changes page through the opening of the O, when the browser can. */
     const go = useCallback((href) => {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!document.startViewTransition || reduced) return router.push(href);
+        if (!document.startViewTransition) return router.push(href);
         document.startViewTransition(() => new Promise((resolve) => {
             arrived.current = resolve;
             setTimeout(resolve, 1500);

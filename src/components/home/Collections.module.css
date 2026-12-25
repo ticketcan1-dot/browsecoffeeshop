@@ -69,4 +69,3 @@
     .image { --x: 0; transition: scale 0.9s var(--ease); }
     .card:hover .image { scale: 1.05; }
 }
-@media (prefers-reduced-motion: reduce) { .item, .image, .text { transform: none; } }

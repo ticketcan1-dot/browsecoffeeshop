@@ -8,6 +8,8 @@ const PAIRS = FRAMES.length - 1;
 const TURN = 0.13; // radians per second, while nobody scrolls
 const LEAVES = [54, 61]; // frames between which the glass, now larger than the screen, gives way to the film
 
+const FOND = '#5f0416', NUIT = '#260109'; // the colours of the room
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** From one place of the picture to another: the size grows evenly, as when a camera comes closer. `hold`: the part that moves straight (0 centre, 0.5 right side). */
 const travel = (a, b, t, hold) => {
@@ -20,13 +22,14 @@ const travel = (a, b, t, hold) => {
  * exactly on it. `captions` is the list of the captions, one per scene: on phones the products stand above them.
  */
 export default class Player {
-    constructor(canvas, { poster, captions, coarse, onReady }) {
+    constructor(canvas, { poster, captions, coarse, simple, onFail, onReady }) {
         this.canvas = canvas;
         this.poster = poster;
         this.captions = captions;
         this.onReady = onReady;
-        this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-        if (!this.gl) throw new Error('WebGL2');
+        this.flat = simple ? canvas.getContext('2d', { alpha: false }) : null; // phones without WebGL: the same film, drawn simply
+        this.gl = simple ? null : canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+        if (!this.gl && !this.flat) throw new Error('WebGL2');
         this.progress = 0; // where the scroll is
         this.shown = 0; // where the picture is (it follows, smoothly)
         this.turn = 0;
@@ -37,8 +40,12 @@ export default class Player {
         this.samples = 0;
         this.pulse = 16; // milliseconds between two images
         this.setup();
-        this.onLost = (e) => { e.preventDefault(); this.lost = true; };
-        this.onRestored = () => { this.lost = false; this.setup(); this.sendExtras(); };
+        this.onLost = (e) => {
+            e.preventDefault();
+            this.lost = true;
+            this.despair = setTimeout(() => onFail?.(), 2500); // the graphics chip does not come back
+        };
+        this.onRestored = () => { clearTimeout(this.despair); this.lost = false; this.reach = null; this.hasStill = false; this.setup(); this.sendExtras(); };
         canvas.addEventListener('webglcontextlost', this.onLost);
         canvas.addEventListener('webglcontextrestored', this.onRestored);
         this.film = new Film({ coarse });
@@ -48,6 +55,7 @@ export default class Player {
 
     setup() {
         const { gl } = this;
+        if (this.flat) return;
         const program = gl.createProgram();
         for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
             const shader = gl.createShader(type);
@@ -115,7 +123,7 @@ export default class Player {
 
     sendExtras() {
         const { gl } = this;
-        if (this.lost || this.film.abort.signal.aborted) return;
+        if (this.flat || this.lost || this.film.abort.signal.aborted) return;
         if (this.glassPicture && !this.hasStill) {
             this.fill(this.still, this.glassPicture);
             this.hasStill = true;
@@ -245,6 +253,7 @@ export default class Player {
         const wanted = a + ' ' + b + ' ' + Object.values(values).flat().map((v) => v.toFixed(5));
         if (wanted === this.drawn) return; // nothing moved: the battery rests
         this.drawn = wanted;
+        if (this.flat) return this.paint(a, b, values);
         const pictures = [a < 0 ? this.slots[0].texture : this.texture(a), b < 0 ? this.slots[0].texture : this.texture(b), this.still];
         pictures.forEach((texture, unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); });
         gl.activeTexture(gl.TEXTURE3);
@@ -253,6 +262,34 @@ export default class Player {
         for (const [name, v] of Object.entries(values)) gl[`uniform${v.length}f`](at[name], ...v);
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    /** Without WebGL: the two images fade into each other, and the edges of the picture melt into the room. */
+    paint(a, b, { size: [w, h], box: [x, y, width], blend: [m], ease: [left] }) {
+        const { flat } = this, tall = width * TALL, top = y - tall / 2, start = x - width / 2;
+        const room = flat.createRadialGradient(w * (w > h ? 0.66 : 0.5), h * 0.42, 0, w * (w > h ? 0.66 : 0.5), h * 0.42, h * 1.15);
+        room.addColorStop(0, FOND);
+        room.addColorStop(1, NUIT);
+        flat.globalAlpha = 1;
+        flat.fillStyle = room;
+        flat.fillRect(0, 0, w, h);
+        const film = this.film.bitmaps;
+        if (film.has(a)) flat.drawImage(film.get(a), start, top, width, tall);
+        flat.globalAlpha = m;
+        if (m > 0 && film.has(b)) flat.drawImage(film.get(b), start, top, width, tall);
+        const melt = (x0, y0, x1, y1, area) => {
+            const fade = flat.createLinearGradient(x0, y0, x1, y1);
+            fade.addColorStop(0, NUIT);
+            fade.addColorStop(1, 'transparent');
+            flat.fillStyle = fade;
+            flat.fillRect(...area);
+        };
+        flat.globalAlpha = 1;
+        const edge = tall * 0.14;
+        if (top > 0) melt(0, top, 0, top + edge, [0, top - 1, w, edge]);
+        if (top + tall < h) melt(0, top + tall, 0, top + tall - edge, [0, top + tall - edge, w, edge + 1]);
+        flat.globalAlpha = clamp(left / 0.3);
+        if (left > 0) melt(start, 0, start + width * 0.4, 0, [start - 1, 0, width * 0.4, h]);
     }
 
     /**
@@ -272,10 +309,11 @@ export default class Player {
 
     dispose() {
         this.stop();
+        clearTimeout(this.despair);
         this.film.dispose();
         this.glassPicture?.close();
         this.canvas.removeEventListener('webglcontextlost', this.onLost);
         this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
-        for (const texture of [this.still, this.motion, ...this.slots.map((s) => s.texture)]) this.gl.deleteTexture(texture);
+        if (this.gl) for (const texture of [this.still, this.motion, ...this.slots.map((s) => s.texture)]) this.gl.deleteTexture(texture);
     }
 }

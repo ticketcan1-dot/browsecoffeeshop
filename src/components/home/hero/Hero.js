@@ -31,15 +31,22 @@ export default function Hero() {
     const canvas = useRef(null);
     const captions = useRef(null);
     const [ready, setReady] = useState(false);
-    const [mode, setMode] = useState('film'); // film | still (no film on this device)
+    const [mode, setMode] = useState('film'); // film | simple (no WebGL) | still (no film on this device)
     const [active, setActive] = useState(SCENES[0].key);
 
     useEffect(() => {
         let player, closed = false;
         const cleanups = [];
+        const fail = () => {
+            if (closed) return;
+            setReady(false);
+            setMode(mode === 'film' ? 'simple' : 'still');
+        };
 
         (async () => {
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.createImageBitmap) return setMode('still');
+            // The film follows the finger, it never moves alone: it also plays when the iPhone has « Réduire les animations »
+            if (mode === 'still') return;
+            if (!window.createImageBitmap) return setMode('still');
             const { default: Player } = await import('./player');
             if (closed) return;
             const network = navigator.connection;
@@ -47,11 +54,13 @@ export default function Hero() {
                 player = new Player(canvas.current, {
                     poster: glass.current,
                     captions: captions.current,
+                    simple: mode === 'simple',
+                    onFail: fail,
                     onReady: () => setReady(true),
                     coarse: Boolean(network?.saveData || /2g/.test(network?.effectiveType || '')),
                 });
             } catch {
-                return setMode('still');
+                return fail();
             }
 
             const onScroll = () => {
@@ -92,7 +101,7 @@ export default function Hero() {
             cleanups.forEach((c) => c());
             player?.dispose();
         };
-    }, []);
+    }, [mode]);
 
     const jump = (scene, i) => {
         const box = root.current, middle = i ? progressAt((scene.hold[0] + scene.hold[1]) / 2) : 0;
@@ -109,7 +118,7 @@ export default function Hero() {
                         <img ref={glass} className={styles.glass} src={filmFile('glass.webp')} width="1024" height="1024" alt="Verre de matcha glacé vu du dessus" fetchPriority="high" />
                     </div>
                 )}
-                <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+                <canvas key={mode} ref={canvas} className={styles.canvas} aria-hidden="true" />
                 <div className={styles.shade} aria-hidden="true" />
                 <div className={styles.veil} aria-hidden="true" />
 

@@ -25,7 +25,7 @@ export default function Dock() {
             const target = bag.current?.getBoundingClientRect();
             const { image, rect } = event.detail;
             bag.current?.animate?.([{ scale: 1 }, { scale: 1.09 }, { scale: 1 }], { duration: 420, delay: rect ? 420 : 0, easing: 'cubic-bezier(.34,1.4,.5,1)' });
-            if (!rect || !target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!rect || !target) return;
             const id = Math.random();
             setFlying((list) => [...list, { id, image, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, dx: target.left + target.width / 2 - rect.left - rect.width / 2, dy: target.top + target.height / 2 - rect.top - rect.height / 2 }]);
             setTimeout(() => setFlying((list) => list.filter((f) => f.id !== id)), 700);
