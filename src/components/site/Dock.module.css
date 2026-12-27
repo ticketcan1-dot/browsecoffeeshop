@@ -53,6 +53,22 @@
     font-variant-numeric: tabular-nums;
     animation: pop 0.4s var(--spring);
 }
+/* What was chosen: small photos, whole, one over the other */
+.photos { display: flex; margin: 0 -2px 0 -8px; }
+.photos > span {
+    position: relative;
+    width: 34px;
+    height: 42px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--bordeaux-nuit);
+    box-shadow: 0 0 0 2px var(--creme);
+    animation: pop 0.45s var(--spring);
+}
+.photos > span + span { margin-left: -12px; }
+/* Narrow phones: only the latest ones, the bar must stay whole */
+@media (max-width: 399px) { .photos > span:nth-last-child(n + 3) { display: none; } .photos > span:nth-last-child(2) { margin-left: 0; } }
+@media (max-width: 359px) { .photos > span:nth-last-child(n + 2) { display: none; } .photos > span:last-child { margin-left: 0; } .item { padding: 0 12px; } }
 .total { font-variant-numeric: tabular-nums; }
 .pulse { width: 12px; height: 17px; animation: pulse 1.8s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.4) rotate(10deg); opacity: 0.6; } }

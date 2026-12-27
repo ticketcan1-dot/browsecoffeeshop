@@ -1,5 +1,5 @@
 .section {
-    padding: 88px 0 104px;
+    padding: 44px 0 76px;
     color: var(--creme);
     background: linear-gradient(var(--cacao), var(--bordeaux-nuit) 46%, var(--bordeaux));
     overflow: clip;
@@ -8,61 +8,66 @@
 .track {
     display: flex;
     gap: 14px;
-    margin-top: 34px;
-    padding: 0 calc((100% - var(--card)) / 2);
-    overflow-x: auto;
+    margin-top: 10px;
+    /* Room for the turning cards, and nothing to scroll up or down in here: a finger on a photo must move the page */
+    padding: 18px calc((100% - var(--card)) / 2);
+    overflow: auto hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     perspective: 1100px;
-    --card: 76vw;
+    --card: max(230px, min(72vw, 39svh)); /* the name must stay above the menu bar */
 }
 .track::-webkit-scrollbar { display: none; }
 .item {
     --x: 0;
     flex: 0 0 var(--card);
     scroll-snap-align: center;
-    transform: rotateY(calc(var(--x) * -26deg)) translateZ(calc(max(var(--x), var(--x) * -1) * -70px));
-    transform-style: preserve-3d;
+    scroll-snap-stop: always; /* one swipe, one collection */
+    transform: rotateY(calc(var(--x) * -18deg)) translateZ(calc(max(var(--x), var(--x) * -1) * -36px));
     will-change: transform;
 }
-.card { position: relative; display: block; -webkit-tap-highlight-color: transparent; }
+/* The photo is shown whole, and the name stands under it, in the same card */
+.card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--leaf-l);
+    background: rgb(30 0 6 / 0.5);
+    box-shadow: 0 0 0 1px rgb(230 214 189 / 0.14);
+    -webkit-tap-highlight-color: transparent;
+}
 .photo {
     position: relative;
     display: block;
+    flex: none;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    border-radius: var(--leaf-l);
-}
-.photo::after {
-    content: '';
-    position: absolute;
-    inset: 44% 0 0;
-    background: linear-gradient(transparent, rgb(30 0 6 / 0.62) 52%, rgb(30 0 6 / 0.92));
 }
 /* On its way to the middle, the photo slides a little inside its frame: depth without any 3D model. In the middle, it is shown whole. */
 .image { scale: calc(1 + max(var(--x), var(--x) * -1) * 0.16); transform: translateX(calc(var(--x) * 6%)); }
 .text {
-    position: absolute;
-    left: 22px;
-    right: 22px;
-    bottom: 22px;
+    --name: clamp(1.6rem, 7vw, 1.9rem);
+    flex: 1;
     display: flex;
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    transform: translateZ(46px);
+    gap: 6px 10px;
+    padding: 14px 18px 16px 26px;
 }
-.count { flex: none; padding-bottom: 4px; font-weight: 600; }
+.text h3 { font-size: var(--name); }
+.count { flex: none; font-size: 1rem; font-weight: 600; }
 
 @media (min-width: 900px) {
-    .section { padding: 130px 0 150px; }
+    .section { padding: 110px 0 130px; }
+    .text { --name: clamp(2rem, 3vw, 3.2rem); padding: 22px 26px 26px 30px; }
     /* Up to three collections fill the width; more of them can be swiped */
     .track {
         --fit: min(var(--count), 3);
         --card: min(620px, (100vw - 2 * var(--gutter) - (var(--fit) - 1) * 22px) / var(--fit));
         gap: 22px;
-        margin-top: 54px;
-        padding: 0 var(--gutter);
+        margin-top: 36px;
+        padding: 18px var(--gutter);
         perspective: 1800px;
     }
     .item { transform: rotateY(calc(var(--x) * -9deg)); }
