@@ -30,8 +30,8 @@ export async function ownTicket(restaurantId, code, request) {
     return ticket;
 }
 
-/** What the customer's phone needs to show its ticket. */
-export async function ticketView(ticket, currency) {
+/** What the customer's phone needs to show its ticket. `priced`: its lines, when they have just been priced. */
+export async function ticketView(ticket, currency, priced) {
     const base = { code: ticket.code, version: ticket.version, status: ticket.status, tableNumber: ticket.tableNumber };
     if (ticket.status === 'ordered') {
         const order = await Order.findById(ticket.order).lean();
@@ -44,6 +44,6 @@ export async function ticketView(ticket, currency) {
             currency,
         };
     }
-    const { lines, total } = await priceItems(ticket.items, ticket.restaurant);
+    const { lines, total } = priced || await priceItems(ticket.items, ticket.restaurant);
     return { ...base, lines, total, currency };
 }

@@ -2,6 +2,7 @@
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { cart } from '@/lib/cart';
+import { usePreparedTicket } from '@/lib/use-ticket';
 import ProductSheet from '@/components/menu/ProductSheet';
 import Dock from './Dock';
 
@@ -24,6 +25,7 @@ export default function Site({ menu, children }) {
     const pathname = usePathname();
     const arrived = useRef(null);
     const openedHere = useRef(false);
+    usePreparedTicket(pathname !== '/panier' && menu.cafe.acceptsOrders);
 
     useEffect(() => {
         arrived.current?.();

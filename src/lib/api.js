@@ -18,13 +18,20 @@ export class HttpError extends Error {
 
 export const ok = (data, status = 200) => NextResponse.json({ success: true, data }, { status });
 
+/** The time spent on the server, visible in the browser's tools: to see at once what is slow. */
+function timed(response, start) {
+    response.headers.set('Server-Timing', `app;dur=${Math.round(performance.now() - start)}`);
+    return response;
+}
+
 /** Wraps a route handler: connects to the database and turns thrown errors into JSON responses. */
 export function handler(fn) {
     return async (request, ctx) => {
+        const start = performance.now();
         try {
             if (!connected()) throw new HttpError(503, 'Carte d’exemple : les codes arrivent dès que la base de données est reliée.', 'example');
             await dbConnect();
-            return await fn(request, ctx);
+            return timed(await fn(request, ctx), start);
         } catch (error) {
             const status = error instanceof HttpError ? error.status
                 : error?.name === 'ValidationError' || error?.name === 'CastError' || error instanceof SyntaxError ? 400
@@ -33,7 +40,7 @@ export function handler(fn) {
             const message = error?.code === 11000 ? 'Ce nom existe déjà.'
                 : error?.name === 'ValidationError' ? Object.values(error.errors || {})[0]?.message || 'Formulaire incomplet.'
                     : status === 500 ? 'Le serveur a rencontré un problème. Réessayez.' : error.message;
-            return NextResponse.json({ success: false, error: message, code: typeof error?.code === 'string' ? error.code : undefined }, { status });
+            return timed(NextResponse.json({ success: false, error: message, code: typeof error?.code === 'string' ? error.code : undefined }, { status }), start);
         }
     };
 }
@@ -99,9 +106,9 @@ export const ordersOf = ({ restaurantId, waiter }) => ({
 
 /** The café as customers see it: approved, with a live subscription. */
 export async function publicRestaurant() {
-    const restaurant = await siteRestaurant();
+    const [restaurant, settings] = await Promise.all([siteRestaurant(), getSettings()]);
     if (!restaurant || restaurant.status !== 'approved') throw new HttpError(404, 'La carte n’est pas encore en ligne.', 'unavailable');
-    const access = accessFor(restaurant, await getSettings());
+    const access = accessFor(restaurant, settings);
     if (!access.live) throw new HttpError(404, 'La carte est momentanément indisponible.', 'unavailable');
     return { restaurant, access };
 }

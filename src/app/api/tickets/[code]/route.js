@@ -1,10 +1,11 @@
 import { handler, ok, publicRestaurant, siteOrigin, HttpError } from '@/lib/api';
-import { cleanItems } from '@/lib/pricing';
+import { cleanItems, priceItems } from '@/lib/pricing';
 import { openUntil, ownTicket, ticketView } from '@/lib/tickets';
 import CartTicket from '@/models/CartTicket';
+import Table from '@/models/Table';
 
-const view = async (ticket, restaurant, request) => ok({
-    ...(await ticketView(ticket, restaurant.currency)),
+const view = async (ticket, restaurant, request, priced) => ok({
+    ...(await ticketView(ticket, restaurant.currency, priced)),
     link: `${siteOrigin(request.headers)}/serveur?c=${ticket.code}`,
 });
 
@@ -16,14 +17,19 @@ export const GET = handler(async (request, { params }) => {
 
 // The cart changed: the code stays the same.
 export const PUT = handler(async (request, { params }) => {
+    const { code } = await params;
+    const body = await request.json();
+    const items = cleanItems(body.items);
+    const table = body.tableNumber ? String(body.tableNumber).slice(0, 20) : null;
     const { restaurant } = await publicRestaurant();
-    const ticket = await ownTicket(restaurant._id, (await params).code, request);
-    const items = cleanItems((await request.json()).items);
+    const [ticket, priced, known] = await Promise.all([
+        ownTicket(restaurant._id, code, request), priceItems(items, restaurant._id), table && Table.exists({ restaurant: restaurant._id, number: table }),
+    ]);
     const updated = await CartTicket.findOneAndUpdate(
         { _id: ticket._id, status: 'open' },
-        { $set: { items, expiresAt: openUntil() }, $inc: { version: 1 } },
+        { $set: { items, ...(known && { tableNumber: table }), expiresAt: openUntil() }, $inc: { version: 1 } },
         { returnDocument: 'after' },
     );
     if (!updated) throw new HttpError(409, 'Cette commande vient d’être validée par votre serveur.', 'ordered');
-    return view(updated, restaurant, request);
+    return view(updated, restaurant, request, priced);
 });

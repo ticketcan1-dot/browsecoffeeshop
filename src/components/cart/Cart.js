@@ -147,6 +147,7 @@ export default function Cart() {
     const { orders } = useCart();
     const { lines, view, error, busy, table } = useTicket();
     const [mounted, setMounted] = useState(false);
+    const [early] = useState(Boolean(view)); // the code was ready before the cart opened: no wait, no fade
     const [emptying, setEmptying] = useState(false);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => setMounted(true), []);
@@ -171,7 +172,7 @@ export default function Cart() {
             {lines.length > 0 && (
                 <>
                     <h1 className="sr-only">Votre panier et son code</h1>
-                    <motion.div className={styles.printer} initial={{ clipPath: 'inset(0 -40px 100% -40px)', y: -70 }} animate={{ clipPath: 'inset(0 -40px -60px -40px)', y: 0 }} transition={{ duration: 1.1, ease: EASE }}>
+                    <motion.div className={styles.printer} initial={{ clipPath: 'inset(0 -40px 100% -40px)', y: -70 }} animate={{ clipPath: 'inset(0 -40px -60px -40px)', y: 0 }} transition={{ duration: 0.55, ease: EASE }}>
                         <Paper className={styles.ticket}>
                             <div className={styles.top}>
                                 <Logo className={styles.brand} title="" />
@@ -180,7 +181,7 @@ export default function Cart() {
 
                             <div className={styles.code} data-busy={busy || undefined}>
                                 {view?.link ? (
-                                    <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE }}>
+                                    <motion.div initial={early ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, ease: EASE }}>
                                         <QrCode text={view.link} className={styles.qr} />
                                         <Barcode text={view.code} className={styles.bars} />
                                         <p className={styles.letters} aria-label={`Code ${[...view.code].join(' ')}`}>{view.code}</p>
