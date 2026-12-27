@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus } from 'lucide-react';
 import { cart, cartTotal, useCart } from '@/lib/cart';
@@ -117,11 +117,37 @@ function Followed({ entry, alone }) {
     );
 }
 
+/** Asks before emptying the cart: a slip of the finger must not lose the order. */
+function ConfirmEmpty({ count, onClose }) {
+    const dialog = useRef(null);
+    useEffect(() => {
+        const el = dialog.current;
+        el.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        return () => {
+            document.documentElement.style.overflow = '';
+            el.close();
+        };
+    }, []);
+    return (
+        <dialog ref={dialog} className={styles.confirm} aria-labelledby="empty-title" aria-describedby="empty-text"
+            onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === dialog.current) onClose(); }}>
+            <div>
+                <Title as="h2" size="m" first="Vider" second="le panier ?" id="empty-title" />
+                <p id="empty-text">{count > 1 ? `Vos ${count} articles seront retirés.` : count ? 'Votre article sera retiré.' : 'Tout sera retiré.'}</p>
+                <button type="button" className="btn" onClick={onClose}>Garder mon panier</button>
+                <button type="button" className="btn btn--ligne btn--danger" onClick={() => { onClose(); cart.clear(); }}>Oui, vider</button>
+            </div>
+        </dialog>
+    );
+}
+
 export default function Cart() {
     const { currency, menu } = useSite();
     const { orders } = useCart();
     const { lines, view, error, busy, table } = useTicket();
     const [mounted, setMounted] = useState(false);
+    const [emptying, setEmptying] = useState(false);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => setMounted(true), []);
     useAwake(Boolean(view?.link));
@@ -172,8 +198,9 @@ export default function Cart() {
                     </motion.div>
                     <div className={styles.actions}>
                         <NavLink href="/carte" className="btn btn--creme">Ajouter autre chose</NavLink>
-                        <button type="button" className="btn btn--nu" onClick={() => cart.clear()}>Vider le panier</button>
+                        <button type="button" className="btn btn--nu" onClick={() => setEmptying(true)}>Vider le panier</button>
                     </div>
+                    {emptying && <ConfirmEmpty count={count} onClose={() => setEmptying(false)} />}
                 </>
             )}
             {orders.map((entry, i) => <Followed key={entry.code} entry={entry} alone={!lines.length && i === 0} />)}
